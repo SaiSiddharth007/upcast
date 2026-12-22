@@ -208,7 +208,7 @@ function creator() {
   <div class="who"><p class="lead">Meet the creator</p><h2 id="cname">M.V. Sai Siddharth</h2><p class="uni">BTech, 3rd year, <b>IIT Tirupati</b></p><p>Built Upcast so that C++ can be learned by touching it, breaking it and climbing on.</p>
   <h3>Interested in</h3><ul class="ints"><li><svg viewBox="0 0 64 48" aria-hidden="true"><path d="M4 40 18 12H46L60 40zM18 12 32 40 46 12M18 40V12M46 40V12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg>Computational engineering</li><li><svg viewBox="0 0 64 48" aria-hidden="true"><path d="M4 36C16 36 18 10 30 12s12 26 30 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><g fill="currentColor"><circle cx="8" cy="30" r="3.5"/><circle cx="19" cy="25" r="3.5"/><circle cx="30" cy="7" r="3.5"/><circle cx="41" cy="28" r="3.5"/><circle cx="55" cy="38" r="3.5"/></g></svg>Scientific machine learning</li></ul>
   <h3>Also worked on</h3><ul class="also"><li><a href="https://resiliroute-ner.vercel.app" rel="noopener">ResiliRoute</a><span>Disaster-resilient routing for India's North East</span></li></ul>
-  <nav class="soc"><a class="b gh" href="https://www.linkedin.com/in/m-v-sai-siddharth-2a3a23208/" rel="noopener">LinkedIn</a><a class="b gh" href="https://github.com/SaiSiddharth007" rel="noopener">GitHub</a></nav></div></div></section>`;
+  <nav class="soc"><a class="b gh" href="https://www.linkedin.com/in/m-v-sai-siddharth-2a3a23208/" rel="noopener">LinkedIn</a><a class="b gh" href="https://github.com/SaiSiddharth007" rel="noopener">GitHub</a><a class="b pri" href="https://www.linkedin.com/company/upcast-cpp/" rel="noopener">Follow Upcast CPP</a></nav></div></div></section>`;
 }
 
 function home() {

@@ -2,7 +2,7 @@
 
 **Live: https://upcast-cpp.vercel.app** (mirror: https://saisiddharth007.github.io/upcast/)
 
-Made by M.V. Sai Siddharth, BTech 3rd year, IIT Tirupati.
+Made by M.V. Sai Siddharth, BTech 3rd year, IIT Tirupati. Follow [Upcast CPP on LinkedIn](https://www.linkedin.com/company/upcast-cpp/).
 
 An interactive C++ course: 10 camps, 64 lessons and a timed contest arena, from first program to thread pool.
 
