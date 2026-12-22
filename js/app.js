@@ -54,12 +54,14 @@ function resultHtml(r, userLines) {
 }
 function wireLines(box, ed) { box.onclick = e => { const b = e.target.closest('[data-line]'); if (b) ed.go(+b.dataset.line); }; }
 
-function runner(host, code, { stdin, san, key, note, lab } = {}) {
+// puts the film above the numbers it was made from
+function showFilm(res, out, kind) { const d = document.createElement('div'), pre = q(res, 'pre.out'); res.prepend(d); if (!Film(d, out, kind)) return d.remove(); if (pre) { const f = document.createElement('details'); f.innerHTML = '<summary>See the numbers it printed</summary>'; pre.replaceWith(f); f.append(pre); } }
+function runner(host, code, { stdin, san, key, note, lab, film } = {}) {
   host.innerHTML = `<div class="edh"></div>${stdin !== undefined ? `<label class="stdin">Input <textarea rows="${lab ? 2 : 1}" id="in${++edN}" spellcheck="false">${escHtml(stdin)}</textarea></label>` : ''}<div class="ctl"><button type="button" class="b pri run">Run</button><button type="button" class="b reset">Undo my changes</button>${lab ? '<label class="chk"><input type="checkbox" id="san"> Sanitizers</label>' : san ? '<span class="tag">sanitizers on</span>' : ''}</div><div class="res" aria-live="polite"></div>${note ? `<p class="note">${rich(note)}</p>` : ''}`;
   const res = q(host, '.res'), go = async () => {
     const b = q(host, '.run'); if (b.disabled) return; b.disabled = true; res.innerHTML = busy('Compiling…'); Sound.tick();
     const r = await Runner.run(ed.get(), { stdin: (q(host, '.stdin textarea') || {}).value || '', san: lab ? q(host, '#san').checked : san });
-    b.disabled = false; res.innerHTML = resultHtml(r, 1e9); if (r.diags) ed.mark(r.diags);
+    b.disabled = false; res.innerHTML = resultHtml(r, 1e9); if (r.diags) ed.mark(r.diags); if (film && r.compiled) showFilm(res, r.stdout, film);
   };
   const ed = Editor(q(host, '.edh'), (key && Store.s.code[key]) || code, { onRun: go, onChange: v => { if (key) { v === code ? delete Store.s.code[key] : Store.s.code[key] = v; Store.save(); } } });
   wireLines(res, ed); q(host, '.run').onclick = go; q(host, '.reset').onclick = () => { ed.set(code); res.innerHTML = ''; };
@@ -153,7 +155,7 @@ const TASK = {
       const word = (r, i) => !cp ? (ok[i] ? 'Passed' : 'Not yet') : ok[i] ? 'Accepted' : r.timedOut || r.ms > LIMIT ? 'Time limit exceeded' : r.exit ? 'Runtime error' : 'Wrong answer';
       const brief = x => x.length > 400 ? x.slice(0, 160) + '…' : x;
       res.innerHTML = (cp ? `<p class="vd ${ok.every(Boolean) ? 'ac' : ''}">${ok.every(Boolean) ? 'Accepted' : word(rs[ok.indexOf(false)], ok.indexOf(false)) + ' on test ' + (ok.indexOf(false) + 1)}</p>` : '') + rs.map((r, i) => { const inp = val(s.tests[i][0]), t = s.pre && trailOf(r.stdout), said = s.pre ? r.stdout.replace(/\n?@@\S* \w+\s*$/, '').trim() : ''; return `<div class="test ${ok[i] ? 'ok' : 'ko'}"><b>${cp ? `Test ${i + 1}: ` : s.pre && rs.length > 1 ? `Map ${i + 1}: ` : ''}${word(r, i)}</b>${s.pre ? `<span>${t ? WHY[t.end] || '' : ''}</span>${said ? `<pre class="said">${escHtml(brief(said))}</pre>` : ''}` : inp ? `<span>${inp.length > 160 ? 'large input' : `input <code>${escHtml(inp)}</code>`}</span>` : ''}${cp ? `<span>${r.ms} ms</span>` : ''}${ok[i] || s.pre || s.paint || (cp && word(r, i) === 'Time limit exceeded') ? '' : `<div class="cmp"><div><small>expected</small><pre>${escHtml(brief(val(s.tests[i][1])))}</pre></div><div><small>yours</small><pre>${escHtml(brief(r.stdout)) || '(nothing)'}</pre></div></div>`}${cp && word(r, i) === 'Time limit exceeded' ? '<p>Right idea or not, it does too much work for this size. What is its complexity, and what do the limits allow?</p>' : ''}${!(t && r.exit === 0) && Runner.explainCrash(r) ? `<p class="bad"><strong>${escHtml(Runner.explainCrash(r))}</strong></p>` : ''}${s.paint && !ok[i] ? '<p>The two pictures differ. Compare them: is it a shift, a swap or a missing piece?</p>' : ''}</div>`; }).join('') + need.map(n => `<p class="bad"><strong>The result is right. One more thing:</strong> ${escHtml(n[1])}</p>`).join('');
-      if (ok.every(Boolean) && !need.length) api.win(); else { Sound.bad(); if (s.h && !ok.every(Boolean)) res.insertAdjacentHTML('beforeend', `<details><summary>See what the tests call</summary><pre class="scr">${hl(s.h.trim())}</pre></details>`); }
+      if (ok.every(Boolean) && !need.length) { api.win(); if (s.reel) { const box = document.createElement('div'); box.innerHTML = busy('Filming your code…'); res.append(box); const r = await Runner.run(src + '\n' + s.reel.code); if (!box.isConnected) return; box.innerHTML = '<h4>Your code, in motion</h4><div></div>'; if (!r.compiled || !Film(box.lastChild, r.stdout, s.reel.kind)) box.remove(); } } else { Sound.bad(); if (s.h && !ok.every(Boolean)) res.insertAdjacentHTML('beforeend', `<details><summary>See what the tests call</summary><pre class="scr">${hl(s.h.trim())}</pre></details>`); }
     };
     const ed = Editor(q(b, '.edh'), Store.s.code[key] || s.start, { onRun: go, onChange: v => { Store.s.code[key] = v; Store.save(); } });
     wireLines(res, ed); q(b, '.run').onclick = go;
@@ -180,12 +182,13 @@ function mountTask(host, t, onWin, review, codeKey) {
 }
 
 // ── pages ──────────────────────────────────────────────────────
-const CAMPS = [[650, 648], [872, 634], [1104, 596], [872, 548], [1078, 492], [884, 436], [1066, 380], [926, 322], [1046, 262], [1002, 112]];
+const CAMPS = [[650, 648], [872, 634], [1104, 596], [872, 548], [1078, 492], [884, 436], [1066, 380], [926, 322], [1046, 262], [1002, 112], [1074, 168]];
+const dome = (x, y, d) => `<path class="ray" d="M${x + 10} ${y - 30}L${x + 150} ${y - 150}L${x + 178} ${y - 112}z" fill="url(#ray)"/><path d="M${x - 24} ${y + 6}V${y - 12}A24 24 0 0 1 ${x + 24} ${y - 12}V${y + 6}z" fill="${d ? '#ffc62e' : '#fff'}"/><path d="M${x + 4} ${y - 35.5}A24 24 0 0 1 ${x + 24} ${y - 12}V${y + 6}H${x + 8}z" fill="${d ? '#e39b00' : '#f0c9d3'}"/><path d="M${x + 2} ${y - 18}L${x + 20} ${y - 40}l8 6L${x + 11} ${y - 12}z" fill="#2b1362"/><path d="M${x - 24} ${y - 10}h48v4h-48z" fill="#2b1362"/>`;
 function mountain() {
-  const cur = nextLesson(), all = allDone(), at = all ? 9 : cur.wi, narrow = innerWidth < 900;
-  const trail = `M470 716 C540 690 ${CAMPS[0].join(' ')} ${CAMPS[0].join(' ')}` + CAMPS.slice(1).map((p, i) => { const a = CAMPS[i], dir = p[0] > a[0] ? 1 : -1; return ` C${a[0] + dir * 90} ${a[1] - 4} ${p[0] - dir * 10} ${p[1] + 46} ${p[0]} ${p[1]}`; }).join('');
-  return `<svg class="mount" viewBox="${narrow ? '520 40 690 680' : '0 0 1440 720'}" preserveAspectRatio="xMidYMax slice" role="group" aria-label="Map of the ten camps">
-  <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop stop-color="var(--m1)"/><stop offset="1" stop-color="var(--m1b)"/></linearGradient><linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop stop-color="var(--m2)"/><stop offset="1" stop-color="var(--m2b)"/></linearGradient></defs>
+  const cur = nextLesson(), all = allDone(), at = all ? COURSE.length - 1 : cur.wi, narrow = innerWidth < 900;
+  const trail = `M470 716 C540 690 ${CAMPS[0].join(' ')} ${CAMPS[0].join(' ')}` + CAMPS.slice(1, 10).map((p, i) => { const a = CAMPS[i], dir = p[0] > a[0] ? 1 : -1; return ` C${a[0] + dir * 90} ${a[1] - 4} ${p[0] - dir * 10} ${p[1] + 46} ${p[0]} ${p[1]}`; }).join('');
+  return `<svg class="mount" viewBox="${narrow ? '520 40 690 680' : '0 0 1440 720'}" preserveAspectRatio="xMidYMax slice" role="group" aria-label="Map of the eleven camps">
+  <defs><linearGradient id="ray"><stop stop-color="#fff8dc" stop-opacity=".85"/><stop offset="1" stop-color="#fff8dc" stop-opacity="0"/></linearGradient><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop stop-color="var(--m1)"/><stop offset="1" stop-color="var(--m1b)"/></linearGradient><linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop stop-color="var(--m2)"/><stop offset="1" stop-color="var(--m2b)"/></linearGradient></defs>
   <circle cx="1230" cy="170" r="92" fill="var(--sun)"/>
   <g fill="var(--cloud)"><path d="M620 170q8-34 44-28 20-36 58-14 40-8 40 30 34 2 32 26H600q-6-14 20-14z"/><path d="M1240 330q6-26 34-22 16-28 46-10 32-6 32 24 28 2 26 20h-156q-4-12 18-12z"/></g>
   <path d="M-20 720V560L120 440 210 500 340 372 470 520 600 430 760 600 1180 500 1290 380 1380 470 1460 410V720z" fill="var(--far)"/>
@@ -195,7 +198,7 @@ function mountain() {
   <path d="${trail}" fill="none" stroke="var(--trail)" stroke-width="7" stroke-linecap="round" stroke-dasharray="2 15"/>
   <path d="M-20 720V640L90 600 230 650 400 610 560 690 700 672 830 720zM1200 720l120-70 90 20 70-40v90z" fill="var(--near)"/>
   <g fill="var(--tree)">${[[60, 646, 1.3], [118, 662, 1], [250, 684, 1.5], [330, 664, 1.1], [398, 690, 1.4], [1330, 694, 1.3], [1390, 706, 1.6]].map(([x, y, k]) => `<path d="M${x} ${y - 78 * k}l${20 * k} ${36 * k}h${-9 * k}l${17 * k} ${34 * k}h${-56 * k}l${17 * k} ${-34 * k}h${-9 * k}z"/>`).join('')}</g>
-  ${COURSE.map((w, i) => { const [x, y] = CAMPS[i], d = w.lessons.every(isDone), W = w.name.length * 11.5 + 26, left = [0, 3, 5, 7].includes(i); return `<a href="#camp-${w.id}" class="camp ${d ? 'dn' : ''}" aria-label="${w.name}"><circle cx="${x}" cy="${y - 10}" r="34" fill="transparent"/><path d="M${x - 24} ${y + 6}L${x} ${y - 32}L${x + 24} ${y + 6}z" fill="${d ? '#ffc62e' : '#fff'}"/><path d="M${x} ${y - 32}L${x + 24} ${y + 6}H${x + 6}z" fill="${d ? '#e39b00' : '#f0c9d3'}"/><path d="M${x - 7} ${y + 6}L${x} ${y - 14}L${x + 7} ${y + 6}z" fill="#3a0f24"/>${narrow ? '' : `<g transform="translate(${left ? x - W - 34 : x + 34} ${y - 26})"><rect width="${W}" height="34" rx="17" fill="#3a0f24"/><text x="${W / 2}" y="23" text-anchor="middle">${w.name}</text></g>`}</a>`; }).join('')}
+  ${COURSE.map((w, i) => { const [x, y] = CAMPS[i], d = w.lessons.every(isDone), W = w.name.length * 11.5 + 26, left = [0, 3, 5, 7, 9].includes(i); return `<a href="#camp-${w.id}" class="camp ${d ? 'dn' : ''}" aria-label="${w.name}"><circle cx="${x}" cy="${y - 10}" r="34" fill="transparent"/>${w.id === 'science' ? dome(x, y, d) : `<path d="M${x - 24} ${y + 6}L${x} ${y - 32}L${x + 24} ${y + 6}z" fill="${d ? '#ffc62e' : '#fff'}"/><path d="M${x} ${y - 32}L${x + 24} ${y + 6}H${x + 6}z" fill="${d ? '#e39b00' : '#f0c9d3'}"/><path d="M${x - 7} ${y + 6}L${x} ${y - 14}L${x + 7} ${y + 6}z" fill="#3a0f24"/>`}${narrow ? '' : `<g transform="translate(${left ? x - W - 34 : x + 34} ${y - 26})"><rect width="${W}" height="34" rx="17" fill="#3a0f24"/><text x="${W / 2}" y="23" text-anchor="middle">${w.name}</text></g>`}</a>`; }).join('')}
   <g transform="translate(${CAMPS[at][0] - 32} ${CAMPS[at][1] - 104})" style="pointer-events:none">${Amp(62, 'bob')}</g></svg>`;
 }
 
@@ -214,8 +217,9 @@ function creator() {
 function home() {
   const n = nextLesson(), started = Object.keys(Store.s.done).length > 0, top = allDone();
   document.title = 'Upcast: climb your way to C++';
-  app.innerHTML = `<section class="hero"><div class="htxt"><h1>${top ? 'You made it to the top' : 'Climb from hello world to C++ mastery'}</h1><p>${top ? 'Every lesson finished. The view is yours.' : 'Ten camps, ' + LESSONS.length + ' lessons, from your very first line to contest problems. Write real C++, take the machine apart, and climb a little higher with every answer.'}</p><a class="b pri big" href="#/${n.id}">${top ? 'Climb it again' : started ? 'Continue: ' + n.title : 'Start climbing'}</a></div>${mountain()}</section>
-  ${COURSE.map(w => `<section class="campband" id="camp-${w.id}" style="--c:${w.color}"><div class="cin"><header><h2>${w.name}</h2><p>${w.blurb}</p><p class="count"><b>${w.lessons.filter(isDone).length}</b> of ${w.lessons.length} lessons done</p></header><ol>${w.lessons.map(l => { const [a, b] = prog(l); return `<li><a href="#/${l.id}"><span class="ring" style="--p:${a / b * 100}%">${a === b ? '<svg viewBox="0 0 20 20" width="18"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>' : ''}</span><span><b>${l.title}</b><small>${l.sub}</small></span></a></li>`; }).join('')}</ol></div></section>`).join('')}${creator()}`;
+  app.innerHTML = `<section class="hero"><div class="htxt"><h1>${top ? 'You made it to the top' : 'Climb from hello world to C++ mastery'}</h1><p>${top ? 'Every lesson finished. The view is yours.' : 'Eleven camps, ' + LESSONS.length + ' lessons, from your very first line to simulating galaxies. Write real C++, take the machine apart, and climb a little higher with every answer.'}</p><a class="b pri big" href="#/${n.id}">${top ? 'Climb it again' : started ? 'Continue: ' + n.title : 'Start climbing'}</a></div>${mountain()}</section>
+  ${COURSE.map(w => `<section class="campband" id="camp-${w.id}" style="--c:${w.color}">${w.id === 'science' ? '<canvas class="skyfilm" aria-hidden="true"></canvas>' : ''}<div class="cin"><header><h2>${w.name}</h2><p>${w.blurb}</p><p class="count"><b>${w.lessons.filter(isDone).length}</b> of ${w.lessons.length} lessons done</p></header><ol>${w.lessons.map(l => { const [a, b] = prog(l); return `<li><a href="#/${l.id}"><span class="ring" style="--p:${a / b * 100}%">${a === b ? '<svg viewBox="0 0 20 20" width="18"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>' : ''}</span><span><b>${l.title}</b><small>${l.sub}</small></span></a></li>`; }).join('')}</ol></div></section>`).join('')}${creator()}`;
+  skyFilm(q(app, '.skyfilm'));
   q(app, '#five').onclick = e => { const r = e.currentTarget.getBoundingClientRect(); Sound.win(); confetti(r.left + r.width / 2, r.top + 40, 110); };
 }
 
@@ -231,14 +235,14 @@ function lessonPage(l) {
     if (EXTRAS.includes(key)) { const f = e => { if (s.t === 'run' ? e.target.closest('.run') : e.target.closest(s.t === 'viz' ? 'button,input,[data-a]' : 'summary')) { tried(key); rope(); } }; d.addEventListener('click', f); if (s.t === 'viz') d.addEventListener('input', f); }
     if (s.t === 'say') { d.className = 'say0'; d.innerHTML = paras(s.text); }
     else if (s.t === 'more') { d.className = 'more'; d.innerHTML = `<details><summary>${escHtml(s.title)}</summary>${paras(s.text)}</details>`; }
-    else if (s.t === 'run') { d.className = 'runbox'; runner(d, s.code, { stdin: s.in, san: s.san, key, note: s.note }); }
+    else if (s.t === 'run') { d.className = 'runbox'; runner(d, s.code, { stdin: s.in, san: s.san, key, note: s.note, film: s.film }); }
     else if (s.t === 'viz') { d.className = 'viz v-' + s.name; VIZ[s.name](d, s); }
     else mountTask(d, { s, key }, first => { rope(); if (first && isDone(l)) party(); }, false);
   });
   const end = document.createElement('section'); end.className = 'end'; main.append(end);
   const rope = () => {
     const [a, b] = prog(l), pc = a / b * 100; q(app, '.line u').style.height = pc + '%'; q(app, '.clm').style.bottom = pc + '%'; qa(app, '.line i').forEach((k, i) => k.classList.toggle('on', i < a));
-    end.innerHTML = `<div>${Amp(84, a === b ? 'joy' : '')}</div><div><h2>${a === b ? (nx ? 'Lesson complete!' : 'You reached the summit!') : `${b - a} ${b - a === 1 ? 'step' : 'steps'} left on this pitch`}</h2><p>You're at ${altitude().toLocaleString()} m of ${PEAK.toLocaleString()} m.${a === b ? '' : ' You can move on any time and come back later.'}</p><nav>${pv ? `<a class="b" href="#/${pv.id}">Back: ${escHtml(pv.title)}</a>` : ''}<a class="b pri" href="${nx ? '#/' + nx.id : '#/'}">${nx ? 'Next: ' + escHtml(nx.title) : 'See the mountain'}</a><button class="b" type="button" data-feedback>Got stuck? Tell me</button></nav></div>`;
+    end.innerHTML = `<div>${Amp(84, a === b ? 'joy' : '')}</div><div><h2>${a === b ? (nx ? 'Lesson complete!' : 'You reached the stars!') : `${b - a} ${b - a === 1 ? 'step' : 'steps'} left on this pitch`}</h2><p>You're at ${altitude().toLocaleString()} m of ${PEAK.toLocaleString()} m.${a === b ? '' : ' You can move on any time and come back later.'}</p><nav>${pv ? `<a class="b" href="#/${pv.id}">Back: ${escHtml(pv.title)}</a>` : ''}<a class="b pri" href="${nx ? '#/' + nx.id : '#/'}">${nx ? 'Next: ' + escHtml(nx.title) : 'See the mountain'}</a><button class="b" type="button" data-feedback>Got stuck? Tell me</button></nav></div>`;
   };
   const party = () => { if (l.w.lessons.every(isDone)) return setTimeout(() => badge(`${l.w.name} complete!`, nx ? `Next camp: ${nx.w.name}` : 'That was the last one.'), 900); Sound.win(); confetti(innerWidth / 2, innerHeight / 3, 160); };
   rope();

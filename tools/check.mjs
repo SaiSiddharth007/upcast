@@ -12,7 +12,7 @@ import { join } from 'node:path';
 import vm from 'node:vm';
 
 const root = new URL('..', import.meta.url).pathname;
-const src = ['dsl', 'w1', 'w2', 'w3', 'w4', 'w5', 'w6', 'c1', 'c2', 'w7', 'w8', 'extra', 'clarity'].map(f => readFileSync(`${root}js/content/${f}.js`, 'utf8')).join('\n');
+const src = ['dsl', 'w1', 'w2', 'w3', 'w4', 'w5', 'w6', 'c1', 'c2', 'w7', 'w8', 'science', 'extra', 'clarity'].map(f => readFileSync(`${root}js/content/${f}.js`, 'utf8')).join('\n');
 const COURSE = vm.runInThisContext(src + '\n;COURSE');
 const { ARENA, preLines, program, passes, val, trailOf } = vm.runInThisContext('({ ARENA, preLines, program, passes, val, trailOf })');
 const remote = process.argv.includes('--remote');
@@ -54,7 +54,7 @@ const FAILED = join(tmpdir(), 'upcast-failed.json');
 for (const w of [...COURSE, { id: 'arena', lessons: [{ id: 'arena', steps: ARENA }] }]) if (!only || only.includes(w.id)) for (const l of w.lessons) l.steps.forEach((s, i) => {
   const at = `${w.id}/${l.id}#${i} ${s.t}`;
   if (s.gcc && !remote) return;
-  if (s.t === 'run') jobs.push(async () => { const r = await exec(s.code, s.in || '', s.san); return (!r.compiled || (!s.crash && r.exit)) && [at, r]; });
+  if (s.t === 'run') jobs.push(async () => { const r = await exec(s.code, s.in || '', s.san); return (!r.compiled || (!s.crash && r.exit) || (s.film && r.out.length > 31000)) && [at, r]; });
   if (s.t === 'guess') jobs.push(async () => { const r = await exec(s.code, '', 0); return norm(r.out || '') !== s.ans && [at, r, s.ans]; });
   if (s.t === 'fill') jobs.push(async () => { let k = 0; const r = await exec(s.code.replace(/▢/g, () => s.answers[k++]), '', 0); return (!r.compiled || k !== s.answers.length) && [at, r]; });
   if (s.t === 'bug' && s.line > s.code.split('\n').length) console.log('BAD LINE', at);
@@ -70,6 +70,7 @@ for (const w of [...COURSE, { id: 'arena', lessons: [{ id: 'arena', steps: ARENA
       const r = await exec(program(s, s.start), val(s.tests[0][0]), s.san, preLines(s));
       return r.compiled && passes(s, r, 0) && s.tests.length === 1 && !(!remote && /leak/.test(s.brief)) && [at + ' STARTER ALREADY PASSES', r];
     });
+    if (s.reel) jobs.push(async () => { const r = await exec(s.sol + '\n' + s.reel.code, '', 0); return (!r.compiled || r.exit || r.out.length > 31000 || r.out.split('\n').length < 20) && [at + ' REEL', { ...r, out: r.out && r.out.length, stdout: '' }]; });
     for (const [re, msg] of s.need || []) if (!new RegExp(re).test(s.sol)) console.log('NEED FAILS', at, msg);
   }
 });
