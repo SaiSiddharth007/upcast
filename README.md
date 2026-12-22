@@ -10,7 +10,7 @@ Plain HTML, CSS and JavaScript with no build step. Open `index.html`, or serve t
 
     python3 -m http.server 4173
 
-Host it anywhere that serves static files.
+Every push to `main` updates both live sites automatically.
 
 - `js/content/w1.js` to `w8.js`: the lessons. `c1.js`, `c2.js`: competitive programming. `dsl.js` explains the vocabulary.
 - `js/content/extra.js`: lesson zero, steps woven into older lessons (this keeps saved progress valid), arena-only problems.
