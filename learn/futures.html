@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Euler and Runge-Kutta (RK4) in C++ | Upcast</title>
+<meta name="description" content="Differential equations, Euler and Runge-Kutta. Planets, circuits, medicines in the blood and falling skydivers all obey rules about how fast things change…">
+<link rel="canonical" href="https://upcast-cpp.vercel.app/learn/futures.html">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Upcast"><meta property="og:url" content="https://upcast-cpp.vercel.app/learn/futures.html"><meta property="og:title" content="Euler and Runge-Kutta (RK4) in C++ | Upcast"><meta property="og:description" content="Differential equations, Euler and Runge-Kutta. Planets, circuits, medicines in the blood and falling skydivers all obey rules about how fast things change…"><meta property="og:image" content="https://upcast-cpp.vercel.app/img/share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#3a0f24">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c81d4e'/%3E%3Cpath d='M50 54 22 22C12 8 40 1 40 15c0 10-25 13-25 26 0 17 27 18 36-7' fill='none' stroke='%23fff' stroke-width='9' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Figtree:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="../css/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Euler and Runge-Kutta (RK4) in C++","description":"Differential equations, Euler and Runge-Kutta. Planets, circuits, medicines in the blood and falling skydivers all obey rules about how fast things change…","url":"https://upcast-cpp.vercel.app/learn/futures.html","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Interactive lesson","teaches":["Step a system forward with Euler and RK4","Explain why Euler gains energy","Write a solver that works for any equation"],"author":{"@type":"Person","name":"M.V. Sai Siddharth","url":"https://www.linkedin.com/in/m-v-sai-siddharth-2a3a23208/"},"isPartOf":{"@type":"Course","name":"Upcast: interactive C++ course","url":"https://upcast-cpp.vercel.app/"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Upcast","item":"https://upcast-cpp.vercel.app/"},{"@type":"ListItem","position":2,"name":"Lessons","item":"https://upcast-cpp.vercel.app/lessons.html"},{"@type":"ListItem","position":3,"name":"Euler and Runge-Kutta (RK4) in C++","item":"https://upcast-cpp.vercel.app/learn/futures.html"}]}</script>
+</head>
+<body>
+<header class="top"><a id="logo" href="../#/" aria-label="Upcast home"><svg class="amp " width="34" height="38.080000000000005" viewBox="0 0 64 72" aria-hidden="true">
+<path d="M22 60v8M40 60v8" stroke="#3a0f24" stroke-width="5" stroke-linecap="round"/><rect x="2" y="27" width="16" height="25" rx="6" fill="#0b8f86"/><path d="M4 34h12" stroke="#076a63" stroke-width="3"/>
+<path d="M52 58 22 24C11 9 41 1 41 17c0 11-26 14-26 28 0 18 28 19 38-7" fill="none" stroke="#3a0f24" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M52 58 22 24C11 9 41 1 41 17c0 11-26 14-26 28 0 18 28 19 38-7" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="25" cy="16" r="6.5" fill="#fff" stroke="#3a0f24" stroke-width="2.5"/><circle cx="39" cy="16" r="6.5" fill="#fff" stroke="#3a0f24" stroke-width="2.5"/><g class="pup" fill="#3a0f24"><circle cx="26.5" cy="16" r="2.8"/><circle cx="40.5" cy="16" r="2.8"/></g></svg><span>Upcast</span></a><nav><a href="../#/">Trail</a><a href="../lessons.html">Lessons</a><a href="../#/arena">Arena</a><a href="../#/lab">Lab</a></nav></header>
+<div class="lesson read1" style="--c:#2b1362"><header class="lh"><div class="cin2"><a href="../lessons.html#science">The observatory</a><h1>Euler and Runge-Kutta (RK4) in C++</h1><p>Differential equations, Euler and Runge-Kutta</p></div></header>
+<div class="lb solo"><main>
+<section class="intro"><div><h2>Why this matters</h2><p>Planets, circuits, medicines in the blood and falling skydivers all obey rules about how fast things change. Follow the rule in small steps and you can see the future.</p></div><div><h2>You will be able to</h2><ul><li>Step a system forward with Euler and RK4</li><li>Explain why Euler gains energy</li><li>Write a solver that works for any equation</li></ul></div><p>This is the reading version. In the interactive one you run the code, play with the pictures and solve puzzles. <a class="b pri" href="../#/futures">Open the interactive lesson</a></p></section>
+<section class="say0"><p>A <strong>differential equation</strong> tells you how fast something is changing right now. For a planet: gravity changes the velocity, and velocity changes the position.</p><p><strong>Euler's method</strong> believes that rule for a whole step: new = old + step × rate. <strong>RK4</strong> looks at the rate four times within the step and takes a careful average.</p></section>
+<section class="say0"><p><strong>From zero: a rule about change.</strong> Hot coffee cools quickly at first, then slowly. The rule: each minute it loses 10% of the <strong>gap</strong> between it and the room.</p><p>In symbols, T' = -0.1 · (T - 20). Read T' as &quot;how fast T is changing&quot;. The little mark is the slope from the first lesson.</p><p>Notice what the rule doesn't say. It never tells you the temperature at 3 o'clock. It only tells you which way things are heading <strong>from wherever you are</strong>. To find the future, you follow it step by step.</p><p>At 90° the gap is 70, so it loses 7 in the first minute: 83°. Now the gap is 63, so it loses 6.3: 76.7°. You just solved a differential equation with <strong>Euler's method</strong>.</p></section>
+<section class="say0"><h2>Step by step: coffee, minute by minute</h2><pre class="scr"><span class="tk-t">double</span> T = <span class="tk-n">90</span>, h = <span class="tk-n">1</span>;
+<span class="tk-k">for</span> (<span class="tk-t">int</span> minute = <span class="tk-n">1</span>; minute &lt;= <span class="tk-n">3</span>; minute++) {
+    <span class="tk-t">double</span> rate = -<span class="tk-n">0.1</span> * (T - <span class="tk-n">20</span>);
+    T = T + h * rate;
+}</pre><ol><li>Fresh coffee at 90°, in a room at 20°.</li><li>The gap is 70, and a tenth of it is 7. Negative, because it is cooling.</li><li>Follow that rate for one whole minute.</li><li>Ask again from the new place. The gap is smaller, so it cools more slowly.</li><li>83 - 6.3.</li><li>A tenth of 56.7.</li><li>The exact answer is 71.86. Euler is a little low, because the rate was already fading <strong>during</strong> each minute.</li></ol></section>
+<section class="say0"><p><strong>A planet needs four numbers.</strong> The coffee had one number, T. A planet has a position (x, y) and a velocity (vx, vy). Together they're its <strong>state</strong>, and each one has its own rate:</p><p>x' = vx and y' = vy, because velocity is how position changes.<br>vx' and vy' come from gravity, which points at the star and weakens with distance.</p><p>It's the same method, with four numbers stepped together.</p><p><strong>Why does Euler's planet escape?</strong> A planet on a circle is always turning. Euler looks along the current direction and walks <strong>straight</strong> for a whole step, so it always lands slightly outside the circle. Every step makes the same mistake in the same direction, and the errors add up instead of cancelling.</p></section>
+<section><pre class="scr"><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-t">int</span> <span class="tk-f">main</span>() {
+    <span class="tk-c">// a swinging pendulum: angle against speed. Coral dots gain energy, teal ones don't.</span>
+    <span class="tk-t">double</span> h = <span class="tk-n">0.05</span>;
+    <span class="tk-t">double</span> x1 = <span class="tk-n">1</span>, v1 = <span class="tk-n">0</span>;      <span class="tk-c">// careful method (teal)</span>
+    <span class="tk-t">double</span> x2 = <span class="tk-n">1</span>, v2 = <span class="tk-n">0</span>;      <span class="tk-c">// Euler (coral)</span>
+
+    <span class="tk-k">for</span> (<span class="tk-t">int</span> i = <span class="tk-n">0</span>; i &lt; <span class="tk-n">600</span>; i++) {
+        std::cout &lt;&lt; x1 &lt;&lt; <span class="tk-s">&quot; &quot;</span> &lt;&lt; v1 &lt;&lt; <span class="tk-s">&quot; &quot;</span> &lt;&lt; x2 &lt;&lt; <span class="tk-s">&quot; &quot;</span> &lt;&lt; v2 &lt;&lt; <span class="tk-s">&quot;\n&quot;</span>;
+
+        v1 += -x1 * h;          <span class="tk-c">// new speed first...</span>
+        x1 += v1 * h;           <span class="tk-c">// ...then use it</span>
+
+        <span class="tk-t">double</span> oldX = x2;
+        x2 += v2 * h;           <span class="tk-c">// Euler: both from old values</span>
+        v2 += -oldX * h;
+    }
+}</pre><p class="note">Only the order of two lines differs! Using the fresh speed keeps the loop closed. It is called semi-implicit Euler, and games use it everywhere.</p></section>
+<section class="say0"><h2>Two lines that change everything</h2><pre class="scr">v1 += -x1 * h;
+x1 += v1 * h;
+
+<span class="tk-t">double</span> oldX = x2;
+x2 += v2 * h;
+v2 += -oldX * h;</pre><ul><li><code>v1 += -x1 * h</code> The spring pulls back towards 0, harder the further you are: acceleration is -x.</li><li><code>x1 += v1 * h</code> Moves using the speed that was <strong>just updated</strong>. This tiny change stops the energy from growing.</li><li><code>double oldX = x2</code> Real Euler must use only old values, so we save the position before changing it.</li><li><code>x2 += v2 * h</code> Moves with the old speed.</li><li><code>v2 += -oldX * h</code> Pulls using the old position. Correct Euler, and it spirals outwards.</li></ul></section>
+<section class="say0"><p><strong>RK4, explained slowly.</strong> Euler looks at the slope once, at the start, and trusts it for the whole step. But the slope changes along the way. RK4 sends scouts ahead first.</p><p>Take y' = y, starting at y = 1, with one big step h = 1. The true answer is e = 2.71828.</p><p><strong>k1</strong>, the slope at the start: y is 1, so k1 = <strong>1</strong>.<br><strong>k2</strong>, go halfway using k1: y would be 1.5, so k2 = <strong>1.5</strong>.<br><strong>k3</strong>, go halfway again, using the better k2: y would be 1.75, so k3 = <strong>1.75</strong>.<br><strong>k4</strong>, go all the way using k3: y would be 2.75, so k4 = <strong>2.75</strong>.</p><p>Now average them, counting the two middle ones double, because the middle represents the step best: (1 + 2·1.5 + 2·1.75 + 2.75) / 6 = 1.7083.</p><p>New y = 1 + 1.7083 = <strong>2.7083</strong>. Euler would have said 2. For four looks at the slope instead of one, the error dropped from 0.72 to 0.01.</p></section>
+<section class="say0"><h2>What does &quot;fourth-order&quot; mean?</h2><p>It says how fast the error falls as you shrink the step.</p><p><strong>First order</strong> (Euler): half the step, half the error.<br><strong>Fourth order</strong> (RK4): half the step, 1/16 of the error.</p><p>Suppose you need six correct digits. Euler may need a million steps where RK4 needs a few dozen. RK4 does four times the work per step, and is still thousands of times cheaper.</p></section>
+<section class="say0"><h2>Practise it</h2><p>The interactive lesson also has 1 trace-by-hand puzzle and 1 quick question.</p><h3>Coding challenge: One RK4 step</h3><p>Write a template <code>rk4(f, t, y, h)</code> that takes one step of size h for y' = f(t, y), and returns the new y.</p><p>k1 = f(t, y)<br>k2 = f(t + h/2, y + h/2 · k1)<br>k3 = f(t + h/2, y + h/2 · k2)<br>k4 = f(t + h, y + h · k3)</p><p>new y = y + h/6 · (k1 + 2k2 + 2k3 + k4)</p></section>
+<section class="end"><div><svg class="amp " width="84" height="94.08000000000001" viewBox="0 0 64 72" aria-hidden="true">
+<path d="M22 60v8M40 60v8" stroke="#3a0f24" stroke-width="5" stroke-linecap="round"/><rect x="2" y="27" width="16" height="25" rx="6" fill="#0b8f86"/><path d="M4 34h12" stroke="#076a63" stroke-width="3"/>
+<path d="M52 58 22 24C11 9 41 1 41 17c0 11-26 14-26 28 0 18 28 19 38-7" fill="none" stroke="#3a0f24" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M52 58 22 24C11 9 41 1 41 17c0 11-26 14-26 28 0 18 28 19 38-7" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="25" cy="16" r="6.5" fill="#fff" stroke="#3a0f24" stroke-width="2.5"/><circle cx="39" cy="16" r="6.5" fill="#fff" stroke="#3a0f24" stroke-width="2.5"/><g class="pup" fill="#3a0f24"><circle cx="26.5" cy="16" r="2.8"/><circle cx="40.5" cy="16" r="2.8"/></g></svg></div><div><h2>Now try it yourself</h2><p>It runs in your browser. Free, with no sign-up.</p><nav><a class="b" href="bridge.html">Back: Beam bending moment and truss analysis in C++</a><a class="b pri" href="../#/futures">Open the interactive lesson</a><a class="b" href="chaos.html">Next: Lorenz attractor in C++</a></nav></div></section>
+</main></div></div>
+<footer><p>Made by <a href="../#creator">M.V. Sai Siddharth</a>. <b>Upcast</b> is a free, interactive C++ course with no sign-up. <a href="../lessons.html">See every lesson</a> or <a href="https://www.linkedin.com/company/upcast-cpp/" rel="noopener">follow Upcast CPP on LinkedIn</a>.</p></footer>
+<script src="../js/visits.js"></script><script>countVisit('learn/futures')</script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C++20 coroutines and generators | Upcast</title>
+<meta name="description" content="Write functions that pause, hand back a value and continue. Generators let you write an endless sequence or a tree walk as a simple loop, producing values…">
+<link rel="canonical" href="https://upcast-cpp.vercel.app/learn/coroutines.html">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Upcast"><meta property="og:url" content="https://upcast-cpp.vercel.app/learn/coroutines.html"><meta property="og:title" content="C++20 coroutines and generators | Upcast"><meta property="og:description" content="Write functions that pause, hand back a value and continue. Generators let you write an endless sequence or a tree walk as a simple loop, producing values…"><meta property="og:image" content="https://upcast-cpp.vercel.app/img/share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#3a0f24">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c81d4e'/%3E%3Cpath d='M50 54 22 22C12 8 40 1 40 15c0 10-25 13-25 26 0 17 27 18 36-7' fill='none' stroke='%23fff' stroke-width='9' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Figtree:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="../css/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"C++20 coroutines and generators","description":"Write functions that pause, hand back a value and continue. Generators let you write an endless sequence or a tree walk as a simple loop, producing values…","url":"https://upcast-cpp.vercel.app/learn/coroutines.html","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Interactive lesson","teaches":["Use co_yield with std::generator","Explain where a paused function keeps its variables"],"author":{"@type":"Person","name":"M.V. Sai Siddharth","url":"https://www.linkedin.com/in/m-v-sai-siddharth-2a3a23208/"},"isPartOf":{"@type":"Course","name":"Upcast: interactive C++ course","url":"https://upcast-cpp.vercel.app/"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Upcast","item":"https://upcast-cpp.vercel.app/"},{"@type":"ListItem","position":2,"name":"Lessons","item":"https://upcast-cpp.vercel.app/lessons.html"},{"@type":"ListItem","position":3,"name":"C++20 coroutines and generators","item":"https://upcast-cpp.vercel.app/learn/coroutines.html"}]}</script>
+</head>
+<body>
+<header class="top"><a id="logo" href="../#/" aria-label="Upcast home"><svg class="amp " width="34" height="38.080000000000005" viewBox="0 0 64 72" aria-hidden="true">
+<path d="M22 60v8M40 60v8" stroke="#3a0f24" stroke-width="5" stroke-linecap="round"/><rect x="2" y="27" width="16" height="25" rx="6" fill="#0b8f86"/><path d="M4 34h12" stroke="#076a63" stroke-width="3"/>
+<path d="M52 58 22 24C11 9 41 1 41 17c0 11-26 14-26 28 0 18 28 19 38-7" fill="none" stroke="#3a0f24" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M52 58 22 24C11 9 41 1 41 17c0 11-26 14-26 28 0 18 28 19 38-7" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="25" cy="16" r="6.5" fill="#fff" stroke="#3a0f24" stroke-width="2.5"/><circle cx="39" cy="16" r="6.5" fill="#fff" stroke="#3a0f24" stroke-width="2.5"/><g class="pup" fill="#3a0f24"><circle cx="26.5" cy="16" r="2.8"/><circle cx="40.5" cy="16" r="2.8"/></g></svg><span>Upcast</span></a><nav><a href="../#/">Trail</a><a href="../lessons.html">Lessons</a><a href="../#/arena">Arena</a><a href="../#/lab">Lab</a></nav></header>
+<div class="lesson read1" style="--c:#1c2a4a"><header class="lh"><div class="cin2"><a href="../lessons.html#summit">The summit</a><h1>C++20 coroutines and generators</h1><p>Write functions that pause, hand back a value and continue</p></div></header>
+<div class="lb solo"><main>
+<section class="intro"><div><h2>Why this matters</h2><p>Generators let you write an endless sequence or a tree walk as a simple loop, producing values only when asked.</p></div><div><h2>You will be able to</h2><ul><li>Use co_yield with std::generator</li><li>Explain where a paused function keeps its variables</li></ul></div><p>This is the reading version. In the interactive one you run the code, play with the pictures and solve puzzles. <a class="b pri" href="../#/coroutines">Open the interactive lesson</a></p></section>
+<section class="say0"><p>A <strong>coroutine</strong> is a function that can stop halfway, hand you something, and carry on later with all its locals intact. Any function using <code>co_yield</code>, <code>co_await</code> or <code>co_return</code> is one.</p></section>
+<section class="say0"><h2>Step by step: Ping-pong with a generator</h2><pre class="scr">std::<span class="tk-t">generator</span>&lt;<span class="tk-t">int</span>&gt; <span class="tk-f">count</span>() {
+    <span class="tk-t">int</span> i = <span class="tk-n">1</span>;
+    <span class="tk-k">while</span> (<span class="tk-k">true</span>)
+        <span class="tk-k">co_yield</span> i++;
+}
+<span class="tk-t">int</span> <span class="tk-f">main</span>() {
+    <span class="tk-k">for</span> (<span class="tk-t">int</span> x : <span class="tk-f">count</span>()) {
+        <span class="tk-k">if</span> (x &gt; <span class="tk-n">2</span>) <span class="tk-k">break</span>;
+        std::cout &lt;&lt; x;
+    }
+}</pre><ol><li>Calling count() runs none of its body. It only sets up a frame on the heap.</li><li>The loop asks for a value, so it starts.</li><li>Yield 1 and freeze right here.</li><li>main uses it.</li><li>Resumed just after the yield. i is still 2!</li><li>Yield 2, freeze.</li><li>Used.</li><li>Yield 3.</li><li>We break. The generator is destroyed, and its frame with it.</li></ol></section>
+<section><pre class="scr"><span class="tk-p">#include &lt;generator&gt;</span>
+<span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;ranges&gt;</span>
+
+std::<span class="tk-t">generator</span>&lt;<span class="tk-t">long</span>&gt; <span class="tk-f">fibonacci</span>() {
+    <span class="tk-t">long</span> a = <span class="tk-n">0</span>, b = <span class="tk-n">1</span>;
+    <span class="tk-k">while</span> (<span class="tk-k">true</span>) {
+        <span class="tk-k">co_yield</span> a;
+        b += a;
+        a = b - a;
+    }
+}
+
+<span class="tk-t">int</span> <span class="tk-f">main</span>() {
+    <span class="tk-k">for</span> (<span class="tk-t">long</span> f : <span class="tk-f">fibonacci</span>() | std::views::<span class="tk-f">take</span>(<span class="tk-n">12</span>))
+        std::cout &lt;&lt; f &lt;&lt; <span class="tk-s">&quot; &quot;</span>;
+}</pre><p class="note"><code>std::generator</code> arrived in C++23.</p></section>
+<section class="say0"><h2>Practise it</h2><p>The interactive lesson also has 1 quick question.</p><h3>Coding challenge: Walk a tree</h3><p>Write a generator that hands out the values of a binary search tree <strong>from smallest to largest</strong>, one at a time. For each node: first everything on its left, then its own value, then everything on its right. An empty tree yields nothing.</p></section>
+<section class="end"><div><svg class="amp " width="84" height="94.08000000000001" viewBox="0 0 64 72" aria-hidden="true">
+<path d="M22 60v8M40 60v8" stroke="#3a0f24" stroke-width="5" stroke-linecap="round"/><rect x="2" y="27" width="16" height="25" rx="6" fill="#0b8f86"/><path d="M4 34h12" stroke="#076a63" stroke-width="3"/>
+<path d="M52 58 22 24C11 9 41 1 41 17c0 11-26 14-26 28 0 18 28 19 38-7" fill="none" stroke="#3a0f24" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M52 58 22 24C11 9 41 1 41 17c0 11-26 14-26 28 0 18 28 19 38-7" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="25" cy="16" r="6.5" fill="#fff" stroke="#3a0f24" stroke-width="2.5"/><circle cx="39" cy="16" r="6.5" fill="#fff" stroke="#3a0f24" stroke-width="2.5"/><g class="pup" fill="#3a0f24"><circle cx="26.5" cy="16" r="2.8"/><circle cx="40.5" cy="16" r="2.8"/></g></svg></div><div><h2>Now try it yourself</h2><p>It runs in your browser. Free, with no sign-up.</p><nav><a class="b" href="cache.html">Back: Cache-friendly C++ and memory access</a><a class="b pri" href="../#/coroutines">Open the interactive lesson</a><a class="b" href="craft.html">Next: CMake, testing and good C++ practice</a></nav></div></section>
+</main></div></div>
+<footer><p>Made by <a href="../#creator">M.V. Sai Siddharth</a>. <b>Upcast</b> is a free, interactive C++ course with no sign-up. <a href="../lessons.html">See every lesson</a> or <a href="https://www.linkedin.com/company/upcast-cpp/" rel="noopener">follow Upcast CPP on LinkedIn</a>.</p></footer>
+<script src="../js/visits.js"></script><script>countVisit('learn/coroutines')</script>
+</body>
+</html>

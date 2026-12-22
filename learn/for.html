@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C++ for loop and nested loops | Upcast</title>
+<meta name="description" content="Repeat something a known number of times, and draw with nested loops. Counting loops are the most common loops in programming. Two of them, one inside the…">
+<link rel="canonical" href="https://upcast-cpp.vercel.app/learn/for.html">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Upcast"><meta property="og:url" content="https://upcast-cpp.vercel.app/learn/for.html"><meta property="og:title" content="C++ for loop and nested loops | Upcast"><meta property="og:description" content="Repeat something a known number of times, and draw with nested loops. Counting loops are the most common loops in programming. Two of them, one inside the…"><meta property="og:image" content="https://upcast-cpp.vercel.app/img/share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#3a0f24">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c81d4e'/%3E%3Cpath d='M50 54 22 22C12 8 40 1 40 15c0 10-25 13-25 26 0 17 27 18 36-7' fill='none' stroke='%23fff' stroke-width='9' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Figtree:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="../css/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"C++ for loop and nested loops","description":"Repeat something a known number of times, and draw with nested loops. Counting loops are the most common loops in programming. Two of them, one inside the…","url":"https://upcast-cpp.vercel.app/learn/for.html","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Interactive lesson","teaches":["Read and write for (start; condition; step)","Draw patterns with nested loops","Use break and continue, and avoid off-by-one errors"],"author":{"@type":"Person","name":"M.V. Sai Siddharth","url":"https://www.linkedin.com/in/m-v-sai-siddharth-2a3a23208/"},"isPartOf":{"@type":"Course","name":"Upcast: interactive C++ course","url":"https://upcast-cpp.vercel.app/"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Upcast","item":"https://upcast-cpp.vercel.app/"},{"@type":"ListItem","position":2,"name":"Lessons","item":"https://upcast-cpp.vercel.app/lessons.html"},{"@type":"ListItem","position":3,"name":"C++ for loop and nested loops","item":"https://upcast-cpp.vercel.app/learn/for.html"}]}</script>
+</head>
+<body>
+<header class="top"><a id="logo" href="../#/" aria-label="Upcast home"><svg class="amp " width="34" height="38.080000000000005" viewBox="0 0 64 72" aria-hidden="true">
+<path d="M22 60v8M40 60v8" stroke="#3a0f24" stroke-width="5" stroke-linecap="round"/><rect x="2" y="27" width="16" height="25" rx="6" fill="#0b8f86"/><path d="M4 34h12" stroke="#076a63" stroke-width="3"/>
+<path d="M52 58 22 24C11 9 41 1 41 17c0 11-26 14-26 28 0 18 28 19 38-7" fill="none" stroke="#3a0f24" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M52 58 22 24C11 9 41 1 41 17c0 11-26 14-26 28 0 18 28 19 38-7" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="25" cy="16" r="6.5" fill="#fff" stroke="#3a0f24" stroke-width="2.5"/><circle cx="39" cy="16" r="6.5" fill="#fff" stroke="#3a0f24" stroke-width="2.5"/><g class="pup" fill="#3a0f24"><circle cx="26.5" cy="16" r="2.8"/><circle cx="40.5" cy="16" r="2.8"/></g></svg><span>Upcast</span></a><nav><a href="../#/">Trail</a><a href="../lessons.html">Lessons</a><a href="../#/arena">Arena</a><a href="../#/lab">Lab</a></nav></header>
+<div class="lesson read1" style="--c:#0b6e69"><header class="lh"><div class="cin2"><a href="../lessons.html#forest">Forking forest</a><h1>C++ for loop and nested loops</h1><p>Repeat something a known number of times, and draw with nested loops</p></div></header>
+<div class="lb solo"><main>
+<section class="intro"><div><h2>Why this matters</h2><p>Counting loops are the most common loops in programming. Two of them, one inside the other, can draw any grid.</p></div><div><h2>You will be able to</h2><ul><li>Read and write for (start; condition; step)</li><li>Draw patterns with nested loops</li><li>Use break and continue, and avoid off-by-one errors</li></ul></div><p>This is the reading version. In the interactive one you run the code, play with the pictures and solve puzzles. <a class="b pri" href="../#/for">Open the interactive lesson</a></p></section>
+<section class="say0"><p>When you know how you're counting, <code>for</code> puts the start, the condition and the step on one line. Set the dials so Amp lands on every flag and on nothing else.</p></section>
+<section class="say0"><h2>The three parts of a for loop</h2><pre class="scr"><span class="tk-k">for</span> (<span class="tk-t">int</span> i = <span class="tk-n">0</span>; i &lt; <span class="tk-n">5</span>; i++) {
+    std::cout &lt;&lt; i;
+}</pre><ul><li><code>int i = 0;</code> <strong>Start</strong>. Runs once, before anything else. By tradition, counters are called i, j and k.</li><li><code>i &lt; 5;</code> <strong>Condition</strong>. Checked before every turn, including the first. False means the loop is over.</li><li><code>i++</code> <strong>Step</strong>. Runs after every turn, and then the condition is checked again. <code>i++</code> means add one.</li><li><code>std::cout &lt;&lt; i;</code> <strong>Body</strong>. Runs with i = 0, 1, 2, 3 and 4. When i becomes 5 the condition fails, so 5 is never printed.</li></ul></section>
+<section class="say0"><p>Programmers count from 0. <code>for (int i = 0; i &lt; 5; i++)</code> runs exactly 5 times: 0, 1, 2, 3, 4. Loops also nest, and the inner one runs in full for every turn of the outer one.</p></section>
+<section><pre class="scr"><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-t">int</span> <span class="tk-f">main</span>() {
+    <span class="tk-k">for</span> (<span class="tk-t">int</span> row = <span class="tk-n">1</span>; row &lt;= <span class="tk-n">5</span>; row++) {
+        <span class="tk-k">for</span> (<span class="tk-t">int</span> col = <span class="tk-n">0</span>; col &lt; row; col++) {
+            std::cout &lt;&lt; <span class="tk-s">&quot;* &quot;</span>;
+        }
+        std::cout &lt;&lt; <span class="tk-s">&quot;\n&quot;</span>;
+    }
+}</pre><p class="note">Can you turn the slope upside down?</p></section>
+<section class="say0"><h2>Practise it</h2><p>The interactive lesson also has 1 predict-the-output puzzle, 1 trace-by-hand puzzle and 1 quick question.</p><h3>Coding challenge: Climb the staircase</h3><p>The staircase has four identical stairs. The code below climbs <strong>one</strong>: step, turn left, step, turn right. Put it in a <code>for</code> loop that runs four times, so you don't have to copy it.</p><h3>Coding challenge: Paint a chessboard</h3><p>Print 8 lines of 8 letters: <code>W</code> for a light square and <code>B</code> for a dark one. Neighbouring squares must always differ, and the top left is <code>W</code>. The site turns your letters into the picture. At the moment the code prints only <code>W</code>.</p><h3>Coding challenge: Draw a mountain</h3><p>Read a height h and draw a mountain of <code>#</code> characters that many rows tall. Row 1 has one <code>#</code>, row 2 has three, row 3 has five, and so on. Put spaces <strong>in front</strong> of each row so the mountain is centred: row r needs h - r spaces.</p></section>
+<section class="end"><div><svg class="amp " width="84" height="94.08000000000001" viewBox="0 0 64 72" aria-hidden="true">
+<path d="M22 60v8M40 60v8" stroke="#3a0f24" stroke-width="5" stroke-linecap="round"/><rect x="2" y="27" width="16" height="25" rx="6" fill="#0b8f86"/><path d="M4 34h12" stroke="#076a63" stroke-width="3"/>
+<path d="M52 58 22 24C11 9 41 1 41 17c0 11-26 14-26 28 0 18 28 19 38-7" fill="none" stroke="#3a0f24" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M52 58 22 24C11 9 41 1 41 17c0 11-26 14-26 28 0 18 28 19 38-7" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="25" cy="16" r="6.5" fill="#fff" stroke="#3a0f24" stroke-width="2.5"/><circle cx="39" cy="16" r="6.5" fill="#fff" stroke="#3a0f24" stroke-width="2.5"/><g class="pup" fill="#3a0f24"><circle cx="26.5" cy="16" r="2.8"/><circle cx="40.5" cy="16" r="2.8"/></g></svg></div><div><h2>Now try it yourself</h2><p>It runs in your browser. Free, with no sign-up.</p><nav><a class="b" href="while.html">Back: C++ while loop explained</a><a class="b pri" href="../#/for">Open the interactive lesson</a><a class="b" href="functions.html">Next: C++ functions, parameters and return values</a></nav></div></section>
+</main></div></div>
+<footer><p>Made by <a href="../#creator">M.V. Sai Siddharth</a>. <b>Upcast</b> is a free, interactive C++ course with no sign-up. <a href="../lessons.html">See every lesson</a> or <a href="https://www.linkedin.com/company/upcast-cpp/" rel="noopener">follow Upcast CPP on LinkedIn</a>.</p></footer>
+<script src="../js/visits.js"></script><script>countVisit('learn/for')</script>
+</body>
+</html>

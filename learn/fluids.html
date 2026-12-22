@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fluid simulation and Jacobi iteration in C++ | Upcast</title>
+<meta name="description" content="Advection, pressure and iterative solvers. Aircraft, blood flow, weather and film effects all rest on simulating fluids. The heart of it is one small loop…">
+<link rel="canonical" href="https://upcast-cpp.vercel.app/learn/fluids.html">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Upcast"><meta property="og:url" content="https://upcast-cpp.vercel.app/learn/fluids.html"><meta property="og:title" content="Fluid simulation and Jacobi iteration in C++ | Upcast"><meta property="og:description" content="Advection, pressure and iterative solvers. Aircraft, blood flow, weather and film effects all rest on simulating fluids. The heart of it is one small loop…"><meta property="og:image" content="https://upcast-cpp.vercel.app/img/share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#3a0f24">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c81d4e'/%3E%3Cpath d='M50 54 22 22C12 8 40 1 40 15c0 10-25 13-25 26 0 17 27 18 36-7' fill='none' stroke='%23fff' stroke-width='9' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Figtree:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="../css/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Fluid simulation and Jacobi iteration in C++","description":"Advection, pressure and iterative solvers. Aircraft, blood flow, weather and film effects all rest on simulating fluids. The heart of it is one small loop…","url":"https://upcast-cpp.vercel.app/learn/fluids.html","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Interactive lesson","teaches":["Carry a quantity along with a flow","Solve for pressure by repeated averaging","Decide when an iterative method is finished"],"author":{"@type":"Person","name":"M.V. Sai Siddharth","url":"https://www.linkedin.com/in/m-v-sai-siddharth-2a3a23208/"},"isPartOf":{"@type":"Course","name":"Upcast: interactive C++ course","url":"https://upcast-cpp.vercel.app/"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Upcast","item":"https://upcast-cpp.vercel.app/"},{"@type":"ListItem","position":2,"name":"Lessons","item":"https://upcast-cpp.vercel.app/lessons.html"},{"@type":"ListItem","position":3,"name":"Fluid simulation and Jacobi iteration in C++","item":"https://upcast-cpp.vercel.app/learn/fluids.html"}]}</script>
+</head>
+<body>
+<header class="top"><a id="logo" href="../#/" aria-label="Upcast home"><svg class="amp " width="34" height="38.080000000000005" viewBox="0 0 64 72" aria-hidden="true">
+<path d="M22 60v8M40 60v8" stroke="#3a0f24" stroke-width="5" stroke-linecap="round"/><rect x="2" y="27" width="16" height="25" rx="6" fill="#0b8f86"/><path d="M4 34h12" stroke="#076a63" stroke-width="3"/>
+<path d="M52 58 22 24C11 9 41 1 41 17c0 11-26 14-26 28 0 18 28 19 38-7" fill="none" stroke="#3a0f24" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M52 58 22 24C11 9 41 1 41 17c0 11-26 14-26 28 0 18 28 19 38-7" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="25" cy="16" r="6.5" fill="#fff" stroke="#3a0f24" stroke-width="2.5"/><circle cx="39" cy="16" r="6.5" fill="#fff" stroke="#3a0f24" stroke-width="2.5"/><g class="pup" fill="#3a0f24"><circle cx="26.5" cy="16" r="2.8"/><circle cx="40.5" cy="16" r="2.8"/></g></svg><span>Upcast</span></a><nav><a href="../#/">Trail</a><a href="../lessons.html">Lessons</a><a href="../#/arena">Arena</a><a href="../#/lab">Lab</a></nav></header>
+<div class="lesson read1" style="--c:#2b1362"><header class="lh"><div class="cin2"><a href="../lessons.html#science">The observatory</a><h1>Fluid simulation and Jacobi iteration in C++</h1><p>Advection, pressure and iterative solvers</p></div></header>
+<div class="lb solo"><main>
+<section class="intro"><div><h2>Why this matters</h2><p>Aircraft, blood flow, weather and film effects all rest on simulating fluids. The heart of it is one small loop that repeats until nothing changes.</p></div><div><h2>You will be able to</h2><ul><li>Carry a quantity along with a flow</li><li>Solve for pressure by repeated averaging</li><li>Decide when an iterative method is finished</li></ul></div><p>This is the reading version. In the interactive one you run the code, play with the pictures and solve puzzles. <a class="b pri" href="../#/fluids">Open the interactive lesson</a></p></section>
+<section class="say0"><p>A fluid does two things at every step. It <strong>carries</strong> things along, including its own motion. And it <strong>refuses to be squashed</strong>: wherever it would pile up, pressure pushes it back.</p><p>Finding that pressure means solving thousands of equations at once, for every frame. Set the pressure passes to 0 to see what happens without it.</p></section>
+<section class="say0"><p><strong>From zero: how do you store a river?</strong> As a grid again. But each square now holds an <strong>arrow</strong>: how fast the water there is moving, and which way. In code that's two numbers per square, vx and vy. A third grid holds the ink.</p><p>The laws have a grand name, the <strong>Navier-Stokes equations</strong>, but in words they say three things:</p><p><strong>1.</strong> Moving water carries everything with it, even its own motion.<br><strong>2.</strong> Stirring, wind and gravity add speed.<br><strong>3.</strong> Water can't be squashed. As much must flow out of each square as flows in.</p><p>Each frame does those three jobs one after the other.</p></section>
+<section class="say0"><p><strong>Job 1: carry, by looking backwards.</strong> You might push each square's ink forwards. But then some squares receive nothing and others receive three lots.</p><p>So we turn it round. Every square asks: &quot;<strong>whose water is arriving here now?</strong>&quot; It walks backwards along the arrow. If the water moves 2.25 squares to the right per step, my ink was 2.25 squares to my left.</p><p>That's between two squares, so mix them. If one holds 10 and the next holds 20, then a quarter of the way along the value is 10 · 0.75 + 20 · 0.25 = <strong>12.5</strong>. In two dimensions you mix four squares in the same way. The result is always between existing values, so it can never explode.</p><p><strong>Job 3: stop the piling up.</strong> For each square, count what flows in minus what flows out. If 3 comes in from the left and only 1 leaves on the right, then 2 units pile up. That's the <strong>divergence</strong>, and it must be 0.</p><p>So give the square a high <strong>pressure</strong>, which pushes the water away. But that changes what the neighbours receive, so their pressure must change, and theirs… Everything depends on everything. It's a system of equations with one unknown per square: 11,664 of them in the tank above, for every frame.</p></section>
+<section><pre class="scr"><span class="tk-p">#include &lt;algorithm&gt;</span>
+<span class="tk-p">#include &lt;cmath&gt;</span>
+<span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;vector&gt;</span>
+
+<span class="tk-k">const</span> <span class="tk-t">int</span> W = <span class="tk-n">48</span>, H = <span class="tk-n">27</span>;
+<span class="tk-k">using</span> Grid = std::<span class="tk-t">vector</span>&lt;std::<span class="tk-t">vector</span>&lt;<span class="tk-t">double</span>&gt;&gt;;
+
+<span class="tk-t">int</span> <span class="tk-f">main</span>() {
+    Grid <span class="tk-f">ink</span>(H, std::<span class="tk-t">vector</span>&lt;<span class="tk-t">double</span>&gt;(W));
+    <span class="tk-k">for</span> (<span class="tk-t">int</span> y = <span class="tk-n">0</span>; y &lt; H; y++)
+        <span class="tk-k">for</span> (<span class="tk-t">int</span> x = <span class="tk-n">0</span>; x &lt; W; x++)
+            ink[y][x] = (x / <span class="tk-n">6</span> + y / <span class="tk-n">6</span>) % <span class="tk-n">2</span>;             <span class="tk-c">// a checkerboard of ink</span>
+
+    <span class="tk-k">for</span> (<span class="tk-t">int</span> frame = <span class="tk-n">0</span>; frame &lt; <span class="tk-n">22</span>; frame++) {
+        <span class="tk-k">for</span> (<span class="tk-k">auto</span>&amp; row : ink) {
+            <span class="tk-k">for</span> (<span class="tk-t">double</span> v : row) std::cout &lt;&lt; <span class="tk-s">&quot;0123456789abcdefghijklmnopqrstuvwxyz&quot;</span>[std::<span class="tk-f">clamp</span>(<span class="tk-t">int</span>(v * <span class="tk-n">35</span>), <span class="tk-n">0</span>, <span class="tk-n">35</span>)];
+            std::cout &lt;&lt; <span class="tk-s">&quot;\n&quot;</span>;
+        }
+        std::cout &lt;&lt; <span class="tk-s">&quot;\n&quot;</span>;
+
+        Grid next = ink;
+        <span class="tk-k">for</span> (<span class="tk-t">int</span> y = <span class="tk-n">0</span>; y &lt; H; y++)
+            <span class="tk-k">for</span> (<span class="tk-t">int</span> x = <span class="tk-n">0</span>; x &lt; W; x++) {
+                <span class="tk-t">double</span> dx = x - W / <span class="tk-n">2.0</span>, dy = y - H / <span class="tk-n">2.0</span>;
+                <span class="tk-t">double</span> turn = <span class="tk-n">0.35</span> * std::<span class="tk-f">exp</span>(-(dx * dx + dy * dy) / <span class="tk-n">120</span>);   <span class="tk-c">// a whirlpool</span>
+                <span class="tk-t">double</span> fromX = std::<span class="tk-f">clamp</span>(x + dy * turn, <span class="tk-n">0.0</span>, W - <span class="tk-n">1.001</span>);    <span class="tk-c">// where did this ink come from?</span>
+                <span class="tk-t">double</span> fromY = std::<span class="tk-f">clamp</span>(y - dx * turn, <span class="tk-n">0.0</span>, H - <span class="tk-n">1.001</span>);
+                <span class="tk-t">int</span> i = fromX, j = fromY;
+                <span class="tk-t">double</span> a = fromX - i, b = fromY - j;
+                next[y][x] = (ink[j][i] * (<span class="tk-n">1</span> - a) + ink[j][i + <span class="tk-n">1</span>] * a) * (<span class="tk-n">1</span> - b)
+                           + (ink[j + <span class="tk-n">1</span>][i] * (<span class="tk-n">1</span> - a) + ink[j + <span class="tk-n">1</span>][i + <span class="tk-n">1</span>] * a) * b;
+            }
+        ink = next;
+    }
+}</pre><p class="note">Each square asks &quot;where did my ink come from?&quot; and looks back along the flow. That trick, from 1999, never blows up. Try a turn of 0.8.</p></section>
+<section class="say0"><h2>Looking back along the flow</h2><pre class="scr"><span class="tk-t">double</span> fromX = std::<span class="tk-f">clamp</span>(x + dy * turn, <span class="tk-n">0.0</span>, W - <span class="tk-n">1.001</span>);
+<span class="tk-t">int</span> i = fromX, j = fromY;
+<span class="tk-t">double</span> a = fromX - i, b = fromY - j;
+next[y][x] = (ink[j][i] * (<span class="tk-n">1</span> - a) + ink[j][i + <span class="tk-n">1</span>] * a) * (<span class="tk-n">1</span> - b)
+           + (ink[j + <span class="tk-n">1</span>][i] * (<span class="tk-n">1</span> - a) + ink[j + <span class="tk-n">1</span>][i + <span class="tk-n">1</span>] * a) * b;</pre><ul><li><code>std::clamp</code> Keeps the answer inside the grid. Without it, squares at the edge would read outside the vector.</li><li><code>x + dy * turn</code> The place this ink came from. Around a whirlpool, the arrow is always at right angles to the line from the centre, so x uses dy.</li><li><code>int i = fromX</code> Putting a double into an int drops the decimals: 7.25 becomes 7, the square on the left.</li><li><code>double a = fromX - i</code> The part that was dropped, 0.25. It says how far we are towards the next square.</li><li><code>ink[j][i] * (1 - a) + ink[j][i + 1] * a</code> Mix left and right on the upper row.</li><li><code>ink[j + 1][i] * (1 - a)</code> The same on the lower row, and then mix the two rows using b. This is <strong>bilinear interpolation</strong>, which every graphics card does billions of times a second.</li></ul></section>
+<section class="say0"><p><strong>Solving thousands of equations by gossip.</strong> Elimination, from the matrix lesson, would take far too long here. There's a lazier way.</p><p>Suppose the rule is &quot;every square must equal the average of its four neighbours&quot;. Start with any guess. Then let every square <strong>replace itself by its neighbours' average</strong>. If they hold 4, 8, 2 and 6, I become 5.</p><p>After one pass the guess is still wrong, but less wrong. Repeat. News spreads from the edges by one square per pass, like gossip in a village, until nobody changes their mind any more. That's <strong>Jacobi's method</strong>, from the 1840s.</p><p><strong>When do you stop?</strong> Remember the biggest change made in a pass. Once it's tiny, such as 0.000001, more passes won't help. That number is what your function returns.</p></section>
+<section class="say0"><h2>Step by step: five squares in a row</h2><pre class="scr"><span class="tk-c">// the ends are held at 0 and 8</span>
+<span class="tk-t">double</span> a = <span class="tk-n">0</span>, b = <span class="tk-n">0</span>, c = <span class="tk-n">0</span>;
+<span class="tk-t">double</span> na = (<span class="tk-n">0</span> + b) / <span class="tk-n">2</span>;
+<span class="tk-t">double</span> nb = (a + c) / <span class="tk-n">2</span>;
+<span class="tk-t">double</span> nc = (b + <span class="tk-n">8</span>) / <span class="tk-n">2</span>;</pre><ol><li>In one dimension a square has two neighbours. The right answer is 2, 4, 6: a straight line from 0 to 8. We begin with a bad guess.</li><li>Only c touches the 8, so only c has heard the news.</li><li>Now b hears it from c.</li><li>And a hears it from b, while c improves.</li><li>Closer every time. The biggest change is shrinking.</li><li>Everyone equals the average of their neighbours, and nothing changes any more. Solved, without elimination.</li></ol></section>
+<section class="say0"><h2>Practise it</h2><p>The interactive lesson also has 1 ordering puzzle and 1 quick question.</p><h3>Coding challenge: Relax the grid</h3><p>Write <code>relax(g)</code> that does one <strong>Jacobi pass</strong> over a grid of doubles, and returns the largest change it made.</p><p>Every inner cell becomes the average of its four neighbours, using the <strong>old</strong> values. Cells on the edge don't change. The grid is changed in place.</p></section>
+<section class="end"><div><svg class="amp " width="84" height="94.08000000000001" viewBox="0 0 64 72" aria-hidden="true">
+<path d="M22 60v8M40 60v8" stroke="#3a0f24" stroke-width="5" stroke-linecap="round"/><rect x="2" y="27" width="16" height="25" rx="6" fill="#0b8f86"/><path d="M4 34h12" stroke="#076a63" stroke-width="3"/>
+<path d="M52 58 22 24C11 9 41 1 41 17c0 11-26 14-26 28 0 18 28 19 38-7" fill="none" stroke="#3a0f24" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M52 58 22 24C11 9 41 1 41 17c0 11-26 14-26 28 0 18 28 19 38-7" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="25" cy="16" r="6.5" fill="#fff" stroke="#3a0f24" stroke-width="2.5"/><circle cx="39" cy="16" r="6.5" fill="#fff" stroke="#3a0f24" stroke-width="2.5"/><g class="pup" fill="#3a0f24"><circle cx="26.5" cy="16" r="2.8"/><circle cx="40.5" cy="16" r="2.8"/></g></svg></div><div><h2>Now try it yourself</h2><p>It runs in your browser. Free, with no sign-up.</p><nav><a class="b" href="waves.html">Back: Wave equation simulation in C++</a><a class="b pri" href="../#/fluids">Open the interactive lesson</a><a class="b" href="wing.html">Next: Lift, drag and glider simulation in C++</a></nav></div></section>
+</main></div></div>
+<footer><p>Made by <a href="../#creator">M.V. Sai Siddharth</a>. <b>Upcast</b> is a free, interactive C++ course with no sign-up. <a href="../lessons.html">See every lesson</a> or <a href="https://www.linkedin.com/company/upcast-cpp/" rel="noopener">follow Upcast CPP on LinkedIn</a>.</p></footer>
+<script src="../js/visits.js"></script><script>countVisit('learn/fluids')</script>
+</body>
+</html>

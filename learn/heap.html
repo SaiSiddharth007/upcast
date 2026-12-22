@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stack vs heap memory in C++ | Upcast</title>
+<meta name="description" content="Create data that outlives a function, and give it back correctly. Leaks and use-after-free cause crashes and security holes in real software. You will cause…">
+<link rel="canonical" href="https://upcast-cpp.vercel.app/learn/heap.html">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Upcast"><meta property="og:url" content="https://upcast-cpp.vercel.app/learn/heap.html"><meta property="og:title" content="Stack vs heap memory in C++ | Upcast"><meta property="og:description" content="Create data that outlives a function, and give it back correctly. Leaks and use-after-free cause crashes and security holes in real software. You will cause…"><meta property="og:image" content="https://upcast-cpp.vercel.app/img/share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#3a0f24">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c81d4e'/%3E%3Cpath d='M50 54 22 22C12 8 40 1 40 15c0 10-25 13-25 26 0 17 27 18 36-7' fill='none' stroke='%23fff' stroke-width='9' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Figtree:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="../css/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Stack vs heap memory in C++","description":"Create data that outlives a function, and give it back correctly. Leaks and use-after-free cause crashes and security holes in real software. You will cause…","url":"https://upcast-cpp.vercel.app/learn/heap.html","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Interactive lesson","teaches":["Explain the stack and the heap","Match every new with a delete","Read a sanitizer report"],"author":{"@type":"Person","name":"M.V. Sai Siddharth","url":"https://www.linkedin.com/in/m-v-sai-siddharth-2a3a23208/"},"isPartOf":{"@type":"Course","name":"Upcast: interactive C++ course","url":"https://upcast-cpp.vercel.app/"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Upcast","item":"https://upcast-cpp.vercel.app/"},{"@type":"ListItem","position":2,"name":"Lessons","item":"https://upcast-cpp.vercel.app/lessons.html"},{"@type":"ListItem","position":3,"name":"Stack vs heap memory in C++","item":"https://upcast-cpp.vercel.app/learn/heap.html"}]}</script>
+</head>
+<body>
+<header class="top"><a id="logo" href="../#/" aria-label="Upcast home"><svg class="amp " width="34" height="38.080000000000005" viewBox="0 0 64 72" aria-hidden="true">
+<path d="M22 60v8M40 60v8" stroke="#3a0f24" stroke-width="5" stroke-linecap="round"/><rect x="2" y="27" width="16" height="25" rx="6" fill="#0b8f86"/><path d="M4 34h12" stroke="#076a63" stroke-width="3"/>
+<path d="M52 58 22 24C11 9 41 1 41 17c0 11-26 14-26 28 0 18 28 19 38-7" fill="none" stroke="#3a0f24" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M52 58 22 24C11 9 41 1 41 17c0 11-26 14-26 28 0 18 28 19 38-7" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="25" cy="16" r="6.5" fill="#fff" stroke="#3a0f24" stroke-width="2.5"/><circle cx="39" cy="16" r="6.5" fill="#fff" stroke="#3a0f24" stroke-width="2.5"/><g class="pup" fill="#3a0f24"><circle cx="26.5" cy="16" r="2.8"/><circle cx="40.5" cy="16" r="2.8"/></g></svg><span>Upcast</span></a><nav><a href="../#/">Trail</a><a href="../lessons.html">Lessons</a><a href="../#/arena">Arena</a><a href="../#/lab">Lab</a></nav></header>
+<div class="lesson read1" style="--c:#33307f"><header class="lh"><div class="cin2"><a href="../lessons.html#memory">Memory ravine</a><h1>Stack vs heap memory in C++</h1><p>Create data that outlives a function, and give it back correctly</p></div></header>
+<div class="lb solo"><main>
+<section class="intro"><div><h2>Why this matters</h2><p>Leaks and use-after-free cause crashes and security holes in real software. You will cause one safely, then fix it.</p></div><div><h2>You will be able to</h2><ul><li>Explain the stack and the heap</li><li>Match every new with a delete</li><li>Read a sanitizer report</li></ul></div><p>This is the reading version. In the interactive one you run the code, play with the pictures and solve puzzles. <a class="b pri" href="../#/heap">Open the interactive lesson</a></p></section>
+<section class="say0"><p>Local variables live on the <strong>stack</strong> and vanish at the closing brace. Sometimes data must outlive a function or be sized at run time. That lives on the <strong>heap</strong>: <code>new</code> rents space and <code>delete</code> gives it back.</p><p>Forget the second part and you have a <strong>memory leak</strong>.</p></section>
+<section class="say0"><h2>Stack and heap in everyday terms</h2><p>The <strong>stack</strong> is your desk. Each function puts its papers on top, and when it finishes, its papers are swept away. It's instant and tidy, but small, and nothing survives.</p><p>The <strong>heap</strong> is a storage warehouse. You ask for space of any size (<code>new</code>), get a ticket with the address (a pointer), and keep it as long as you like. But nobody clears it for you. Lose the ticket without handing back the space and it stays rented until the program ends: a <strong>leak</strong>. Use the space after handing it back and you may be opening someone else's boxes.</p></section>
+<section class="say0"><h2>Step by step: Rent, use, return</h2><pre class="scr"><span class="tk-t">int</span>* <span class="tk-f">make</span>() {
+    <span class="tk-t">int</span>* p = <span class="tk-k">new</span> <span class="tk-t">int</span>(<span class="tk-n">42</span>);
+    <span class="tk-k">return</span> p;
+}
+<span class="tk-t">int</span> <span class="tk-f">main</span>() {
+    <span class="tk-t">int</span>* q = <span class="tk-f">make</span>();
+    *q += <span class="tk-n">1</span>;
+    <span class="tk-k">delete</span> q;
+    q = <span class="tk-k">nullptr</span>;
+}</pre><ol><li>Call make().</li><li>A box on the heap, with an arrow to it from the stack.</li><li>make's frame is gone. The heap box survives.</li><li>Use it through the pointer.</li><li>The box is returned. q still holds the old address, which is dangerous.</li><li>Now q honestly points at nothing.</li></ol></section>
+<section class="say0"><p>Below is a broken program with the <strong>sanitizers</strong> switched on. They are detectives built into the compiler. Run it and read the report, then fix the bug.</p></section>
+<section><pre class="scr"><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-t">int</span> <span class="tk-f">main</span>() {
+    <span class="tk-t">int</span>* scores = <span class="tk-k">new</span> <span class="tk-t">int</span>[<span class="tk-n">3</span>]{<span class="tk-n">10</span>, <span class="tk-n">20</span>, <span class="tk-n">30</span>};
+    <span class="tk-k">delete</span>[] scores;
+    std::cout &lt;&lt; scores[<span class="tk-n">1</span>] &lt;&lt; <span class="tk-s">&quot;\n&quot;</span>;   <span class="tk-c">// too late!</span>
+}</pre><p class="note">Heap-use-after-free: the most exploited kind of bug in the world. In real projects, always test with sanitizers on.</p></section>
+<section class="say0"><h2>Practise it</h2><p>The interactive lesson also has 1 sorting puzzle and 1 quick question.</p><h3>Coding challenge: Stop the leak</h3><p>This program prints the right answer, 60, but never gives back the memory it takes with <code>new</code>. Change <code>sum</code> so that nothing leaks, while it still prints 60. There are two good ways to do it: release the memory, or don't use <code>new</code> at all.</p></section>
+<section class="end"><div><svg class="amp " width="84" height="94.08000000000001" viewBox="0 0 64 72" aria-hidden="true">
+<path d="M22 60v8M40 60v8" stroke="#3a0f24" stroke-width="5" stroke-linecap="round"/><rect x="2" y="27" width="16" height="25" rx="6" fill="#0b8f86"/><path d="M4 34h12" stroke="#076a63" stroke-width="3"/>
+<path d="M52 58 22 24C11 9 41 1 41 17c0 11-26 14-26 28 0 18 28 19 38-7" fill="none" stroke="#3a0f24" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M52 58 22 24C11 9 41 1 41 17c0 11-26 14-26 28 0 18 28 19 38-7" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="25" cy="16" r="6.5" fill="#fff" stroke="#3a0f24" stroke-width="2.5"/><circle cx="39" cy="16" r="6.5" fill="#fff" stroke="#3a0f24" stroke-width="2.5"/><g class="pup" fill="#3a0f24"><circle cx="26.5" cy="16" r="2.8"/><circle cx="40.5" cy="16" r="2.8"/></g></svg></div><div><h2>Now try it yourself</h2><p>It runs in your browser. Free, with no sign-up.</p><nav><a class="b" href="references.html">Back: C++ references and const references</a><a class="b pri" href="../#/heap">Open the interactive lesson</a><a class="b" href="arrays.html">Next: C++ arrays and pointer arithmetic</a></nav></div></section>
+</main></div></div>
+<footer><p>Made by <a href="../#creator">M.V. Sai Siddharth</a>. <b>Upcast</b> is a free, interactive C++ course with no sign-up. <a href="../lessons.html">See every lesson</a> or <a href="https://www.linkedin.com/company/upcast-cpp/" rel="noopener">follow Upcast CPP on LinkedIn</a>.</p></footer>
+<script src="../js/visits.js"></script><script>countVisit('learn/heap')</script>
+</body>
+</html>

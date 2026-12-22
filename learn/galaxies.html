@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>N-body simulation in C++ | Upcast</title>
+<meta name="description" content="The final project: an n-body simulation. Everything comes together: vectors, time steps, energy and speed. Astronomers use this method to learn how…">
+<link rel="canonical" href="https://upcast-cpp.vercel.app/learn/galaxies.html">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Upcast"><meta property="og:url" content="https://upcast-cpp.vercel.app/learn/galaxies.html"><meta property="og:title" content="N-body simulation in C++ | Upcast"><meta property="og:description" content="The final project: an n-body simulation. Everything comes together: vectors, time steps, energy and speed. Astronomers use this method to learn how…"><meta property="og:image" content="https://upcast-cpp.vercel.app/img/share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#3a0f24">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c81d4e'/%3E%3Cpath d='M50 54 22 22C12 8 40 1 40 15c0 10-25 13-25 26 0 17 27 18 36-7' fill='none' stroke='%23fff' stroke-width='9' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Figtree:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="../css/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"N-body simulation in C++","description":"The final project: an n-body simulation. Everything comes together: vectors, time steps, energy and speed. Astronomers use this method to learn how…","url":"https://upcast-cpp.vercel.app/learn/galaxies.html","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Interactive lesson","teaches":["Compute the pull between many bodies","Choose a method that conserves energy","Estimate when n² becomes too slow"],"author":{"@type":"Person","name":"M.V. Sai Siddharth","url":"https://www.linkedin.com/in/m-v-sai-siddharth-2a3a23208/"},"isPartOf":{"@type":"Course","name":"Upcast: interactive C++ course","url":"https://upcast-cpp.vercel.app/"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Upcast","item":"https://upcast-cpp.vercel.app/"},{"@type":"ListItem","position":2,"name":"Lessons","item":"https://upcast-cpp.vercel.app/lessons.html"},{"@type":"ListItem","position":3,"name":"N-body simulation in C++","item":"https://upcast-cpp.vercel.app/learn/galaxies.html"}]}</script>
+</head>
+<body>
+<header class="top"><a id="logo" href="../#/" aria-label="Upcast home"><svg class="amp " width="34" height="38.080000000000005" viewBox="0 0 64 72" aria-hidden="true">
+<path d="M22 60v8M40 60v8" stroke="#3a0f24" stroke-width="5" stroke-linecap="round"/><rect x="2" y="27" width="16" height="25" rx="6" fill="#0b8f86"/><path d="M4 34h12" stroke="#076a63" stroke-width="3"/>
+<path d="M52 58 22 24C11 9 41 1 41 17c0 11-26 14-26 28 0 18 28 19 38-7" fill="none" stroke="#3a0f24" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M52 58 22 24C11 9 41 1 41 17c0 11-26 14-26 28 0 18 28 19 38-7" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="25" cy="16" r="6.5" fill="#fff" stroke="#3a0f24" stroke-width="2.5"/><circle cx="39" cy="16" r="6.5" fill="#fff" stroke="#3a0f24" stroke-width="2.5"/><g class="pup" fill="#3a0f24"><circle cx="26.5" cy="16" r="2.8"/><circle cx="40.5" cy="16" r="2.8"/></g></svg><span>Upcast</span></a><nav><a href="../#/">Trail</a><a href="../lessons.html">Lessons</a><a href="../#/arena">Arena</a><a href="../#/lab">Lab</a></nav></header>
+<div class="lesson read1" style="--c:#2b1362"><header class="lh"><div class="cin2"><a href="../lessons.html#science">The observatory</a><h1>N-body simulation in C++</h1><p>The final project: an n-body simulation</p></div></header>
+<div class="lb solo"><main>
+<section class="intro"><div><h2>Why this matters</h2><p>Everything comes together: vectors, time steps, energy and speed. Astronomers use this method to learn how galaxies, and the solar system, came to be.</p></div><div><h2>You will be able to</h2><ul><li>Compute the pull between many bodies</li><li>Choose a method that conserves energy</li><li>Estimate when n² becomes too slow</li></ul></div><p>This is the reading version. In the interactive one you run the code, play with the pictures and solve puzzles. <a class="b pri" href="../#/galaxies">Open the interactive lesson</a></p></section>
+<section class="say0"><p>Gravity has one rule: every body pulls every other, more weakly as they get further apart. Two bodies give a tidy ellipse. With three, no general formula exists, and all we can do is <strong>simulate</strong>.</p><p>Our own galaxy may one day meet its neighbour, Andromeda. Here's what such a meeting looks like.</p></section>
+<section class="say0"><p><strong>From zero: Newton's rule.</strong> The pull on you from a body of mass m at a distance d is <strong>m / d²</strong> (in units where the constant G is 1). Twice as heavy, twice the pull. Twice as far away, a <strong>quarter</strong> of the pull.</p><p>A body of mass 8 at a distance of 2 pulls with 8 / 4 = 2. Move it to a distance of 4, and it pulls with only 0.5.</p><p>But a pull also has a <strong>direction</strong>: towards the other body. Let (dx, dy) be the arrow from me to it, and d its length. Divide the arrow by d and it keeps its direction but has length 1. Multiply by the strength:</p><p>(dx, dy) / d · m / d² = <strong>m · (dx, dy) / d³</strong></p><p>That's where the odd d³ comes from. It isn't a new law: one d belongs to the direction, and two belong to the strength.</p></section>
+<section class="say0"><p><strong>Where do the long tails come from?</strong> Gravity weakens with distance, so the near side of a galaxy is pulled harder than its middle, and the middle harder than the far side. The galaxy gets <strong>stretched</strong>. Spin turns the stretched parts into arcs. The Moon does the same to our oceans, and we call it the tides, hence &quot;tidal tails&quot;.</p><p><strong>Do the stars crash?</strong> Almost never. If the Sun were a football in Tirupati, the nearest star would be another football several thousand kilometres away. Galaxies pass through each other like two swarms of bees.</p><p><strong>A practical trick.</strong> When two points get very close, d is nearly 0, and m / d² becomes enormous. One step then flings the star out of the galaxy. So simulations add a small number: d² + 0.5 instead of d². That's called <strong>softening</strong>. It treats each star as a small fuzzy cloud rather than a point.</p></section>
+<section><pre class="scr"><span class="tk-p">#include &lt;algorithm&gt;</span>
+<span class="tk-p">#include &lt;cmath&gt;</span>
+<span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;vector&gt;</span>
+
+<span class="tk-k">struct</span> Star { <span class="tk-t">double</span> x, y, vx, vy; };
+
+<span class="tk-t">int</span> <span class="tk-f">main</span>() {
+    std::<span class="tk-t">vector</span>&lt;Star&gt; stars;
+    <span class="tk-t">double</span> ax = -<span class="tk-n">14</span>, ay = -<span class="tk-n">4</span>, avx = <span class="tk-n">0.36</span>, bx = <span class="tk-n">14</span>, by = <span class="tk-n">4</span>, bvx = -<span class="tk-n">0.36</span>, avy = <span class="tk-n">0</span>, bvy = <span class="tk-n">0</span>;   <span class="tk-c">// two heavy cores</span>
+    <span class="tk-k">for</span> (<span class="tk-t">int</span> i = <span class="tk-n">0</span>; i &lt; <span class="tk-n">3000</span>; i++) {
+        <span class="tk-t">double</span> r = <span class="tk-n">1</span> + <span class="tk-n">7</span> * std::<span class="tk-f">sqrt</span>(i / <span class="tk-n">3000.0</span>), t = i * <span class="tk-n">2.4</span>, v = std::<span class="tk-f">sqrt</span>(<span class="tk-n">9</span> / r);
+        <span class="tk-t">bool</span> a = i % <span class="tk-n">2</span>;
+        stars.<span class="tk-f">push_back</span>({(a ? ax : bx) + r * std::<span class="tk-f">cos</span>(t), (a ? ay : by) + r * std::<span class="tk-f">sin</span>(t),
+                         (a ? avx : bvx) - v * std::<span class="tk-f">sin</span>(t), v * std::<span class="tk-f">cos</span>(t)});
+    }
+    <span class="tk-k">const</span> <span class="tk-t">double</span> h = <span class="tk-n">0.1</span>;
+    <span class="tk-k">for</span> (<span class="tk-t">int</span> step = <span class="tk-n">0</span>; step &lt; <span class="tk-n">22</span> * <span class="tk-n">24</span>; step++) {
+        <span class="tk-k">if</span> (step % <span class="tk-n">24</span> == <span class="tk-n">0</span>) {                                    <span class="tk-c">// take a photograph</span>
+            <span class="tk-t">double</span> sky[<span class="tk-n">27</span>][<span class="tk-n">48</span>] = {};
+            <span class="tk-k">for</span> (<span class="tk-k">auto</span>&amp; s : stars) {
+                <span class="tk-t">int</span> c = std::<span class="tk-f">floor</span>(s.x + <span class="tk-n">24</span>), r = std::<span class="tk-f">floor</span>(s.y / <span class="tk-n">1.0</span> + <span class="tk-n">13.5</span>);
+                <span class="tk-k">if</span> (c &gt;= <span class="tk-n">0</span> &amp;&amp; c &lt; <span class="tk-n">48</span> &amp;&amp; r &gt;= <span class="tk-n">0</span> &amp;&amp; r &lt; <span class="tk-n">27</span>) sky[r][c]++;
+            }
+            <span class="tk-k">for</span> (<span class="tk-k">auto</span>&amp; row : sky) {
+                <span class="tk-k">for</span> (<span class="tk-t">double</span> n : row) std::cout &lt;&lt; <span class="tk-s">&quot;0123456789abcdefghijklmnopqrstuvwxyz&quot;</span>[std::<span class="tk-f">min</span>(<span class="tk-n">35</span>, <span class="tk-t">int</span>(<span class="tk-n">9</span> * std::<span class="tk-f">sqrt</span>(n)))];
+                std::cout &lt;&lt; <span class="tk-s">&quot;\n&quot;</span>;
+            }
+            std::cout &lt;&lt; <span class="tk-s">&quot;\n&quot;</span>;
+        }
+        <span class="tk-k">auto</span> pull = [](<span class="tk-t">double</span> dx, <span class="tk-t">double</span> dy) { <span class="tk-k">return</span> <span class="tk-n">9</span> / std::<span class="tk-f">pow</span>(dx * dx + dy * dy + <span class="tk-n">0.5</span>, <span class="tk-n">1.5</span>); };
+        <span class="tk-t">double</span> k = <span class="tk-f">pull</span>(bx - ax, by - ay), dx = bx - ax, dy = by - ay;
+        avx += h * k * dx; avy += h * k * dy; bvx -= h * k * dx; bvy -= h * k * dy;
+        ax += h * avx; ay += h * avy; bx += h * bvx; by += h * bvy;
+        <span class="tk-k">for</span> (<span class="tk-k">auto</span>&amp; s : stars) {
+            <span class="tk-t">double</span> p = <span class="tk-f">pull</span>(ax - s.x, ay - s.y), q = <span class="tk-f">pull</span>(bx - s.x, by - s.y);
+            s.vx += h * (p * (ax - s.x) + q * (bx - s.x));
+            s.vy += h * (p * (ay - s.y) + q * (by - s.y));
+            s.x += h * s.vx;
+            s.y += h * s.vy;
+        }
+    }
+}</pre><p class="note">Three thousand stars, photographed 22 times by your C++. Change the starting speed 0.36, or set ay and by to 0 for a head-on crash.</p></section>
+<section class="say0"><h2>One star, one moment</h2><pre class="scr"><span class="tk-k">auto</span> pull = [](<span class="tk-t">double</span> dx, <span class="tk-t">double</span> dy) { <span class="tk-k">return</span> <span class="tk-n">9</span> / std::<span class="tk-f">pow</span>(dx * dx + dy * dy + <span class="tk-n">0.5</span>, <span class="tk-n">1.5</span>); };
+<span class="tk-t">double</span> p = <span class="tk-f">pull</span>(ax - s.x, ay - s.y), q = <span class="tk-f">pull</span>(bx - s.x, by - s.y);
+s.vx += h * (p * (ax - s.x) + q * (bx - s.x));
+s.x += h * s.vx;</pre><ul><li><code>dx * dx + dy * dy + 0.5</code> d², by Pythagoras, plus the softening.</li><li><code>1.5</code> (d²) to the power 1.5 is d³. This avoids taking a square root first.</li><li><code>ax - s.x</code> The arrow from the star to core A. Always <strong>target minus me</strong>. The other way round, gravity would push.</li><li><code>p * (ax - s.x) + q * (bx - s.x)</code> Pulls from different bodies simply add up.</li><li><code>s.x += h * s.vx</code> Moves with the speed that was just updated: semi-implicit Euler, which keeps the orbits steady.</li></ul></section>
+<section class="say0"><p><strong>Counting the work.</strong> With 3 bodies there are 6 pulls to work out: each of the 3 feels the other 2. With n bodies there are n · (n - 1), which is about n².</p><p>100 bodies: about 10,000 pulls<br>1,000 bodies: about 1,000,000<br>100,000 bodies: about 10,000,000,000, for a <strong>single</strong> step</p><p>In the film above, the stars feel only the two cores, not each other. That turns n² into 2n, and it's why 3,000 stars run in a blink. In the challenge you'll write the full version.</p></section>
+<section class="say0"><p>Where next? Make the grid bigger and give each thread a slice. Swap Jacobi for multigrid. Look at <strong>Eigen</strong> for matrices, <strong>CUDA</strong> for graphics cards and <strong>MPI</strong> for supercomputers. Then pick something in the world you're curious about, and simulate it.</p></section>
+<section class="say0"><h2>Practise it</h2><p>The interactive lesson also has 1 quick question and 1 sorting puzzle.</p><h3>Coding challenge: The three-body dance</h3><p>Write <code>step(bodies, h)</code> that moves every body forward by h.</p><p>For each pair, body j pulls body i with acceleration m[j] · d / |d|³, where d is the arrow from i to j. (We measure in units where G = 1.)</p><p>1. Update <strong>all</strong> the velocities, using the current positions.<br>2. Then move every body: position += h × its new velocity.</p><p>No two bodies are ever in the same place.</p></section>
+<section class="end"><div><svg class="amp " width="84" height="94.08000000000001" viewBox="0 0 64 72" aria-hidden="true">
+<path d="M22 60v8M40 60v8" stroke="#3a0f24" stroke-width="5" stroke-linecap="round"/><rect x="2" y="27" width="16" height="25" rx="6" fill="#0b8f86"/><path d="M4 34h12" stroke="#076a63" stroke-width="3"/>
+<path d="M52 58 22 24C11 9 41 1 41 17c0 11-26 14-26 28 0 18 28 19 38-7" fill="none" stroke="#3a0f24" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M52 58 22 24C11 9 41 1 41 17c0 11-26 14-26 28 0 18 28 19 38-7" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="25" cy="16" r="6.5" fill="#fff" stroke="#3a0f24" stroke-width="2.5"/><circle cx="39" cy="16" r="6.5" fill="#fff" stroke="#3a0f24" stroke-width="2.5"/><g class="pup" fill="#3a0f24"><circle cx="26.5" cy="16" r="2.8"/><circle cx="40.5" cy="16" r="2.8"/></g></svg></div><div><h2>Now try it yourself</h2><p>It runs in your browser. Free, with no sign-up.</p><nav><a class="b" href="quantum.html">Back: Quantum simulation in C++: tunnelling and qubits</a><a class="b pri" href="../#/galaxies">Open the interactive lesson</a></nav></div></section>
+</main></div></div>
+<footer><p>Made by <a href="../#creator">M.V. Sai Siddharth</a>. <b>Upcast</b> is a free, interactive C++ course with no sign-up. <a href="../lessons.html">See every lesson</a> or <a href="https://www.linkedin.com/company/upcast-cpp/" rel="noopener">follow Upcast CPP on LinkedIn</a>.</p></footer>
+<script src="../js/visits.js"></script><script>countVisit('learn/galaxies')</script>
+</body>
+</html>

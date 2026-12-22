@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C++ references and const references | Upcast</title>
+<meta name="description" content="Pass data to functions without copying it. Copying a million-element vector just to read it is wasteful. References avoid the copy, and const promises not…">
+<link rel="canonical" href="https://upcast-cpp.vercel.app/learn/references.html">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Upcast"><meta property="og:url" content="https://upcast-cpp.vercel.app/learn/references.html"><meta property="og:title" content="C++ references and const references | Upcast"><meta property="og:description" content="Pass data to functions without copying it. Copying a million-element vector just to read it is wasteful. References avoid the copy, and const promises not…"><meta property="og:image" content="https://upcast-cpp.vercel.app/img/share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#3a0f24">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c81d4e'/%3E%3Cpath d='M50 54 22 22C12 8 40 1 40 15c0 10-25 13-25 26 0 17 27 18 36-7' fill='none' stroke='%23fff' stroke-width='9' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Figtree:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="../css/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"C++ references and const references","description":"Pass data to functions without copying it. Copying a million-element vector just to read it is wasteful. References avoid the copy, and const promises not…","url":"https://upcast-cpp.vercel.app/learn/references.html","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Interactive lesson","teaches":["Choose between a value, T& and const T&","Change a caller's data on purpose","Avoid returning a reference to something that is gone"],"author":{"@type":"Person","name":"M.V. Sai Siddharth","url":"https://www.linkedin.com/in/m-v-sai-siddharth-2a3a23208/"},"isPartOf":{"@type":"Course","name":"Upcast: interactive C++ course","url":"https://upcast-cpp.vercel.app/"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Upcast","item":"https://upcast-cpp.vercel.app/"},{"@type":"ListItem","position":2,"name":"Lessons","item":"https://upcast-cpp.vercel.app/lessons.html"},{"@type":"ListItem","position":3,"name":"C++ references and const references","item":"https://upcast-cpp.vercel.app/learn/references.html"}]}</script>
+</head>
+<body>
+<header class="top"><a id="logo" href="../#/" aria-label="Upcast home"><svg class="amp " width="34" height="38.080000000000005" viewBox="0 0 64 72" aria-hidden="true">
+<path d="M22 60v8M40 60v8" stroke="#3a0f24" stroke-width="5" stroke-linecap="round"/><rect x="2" y="27" width="16" height="25" rx="6" fill="#0b8f86"/><path d="M4 34h12" stroke="#076a63" stroke-width="3"/>
+<path d="M52 58 22 24C11 9 41 1 41 17c0 11-26 14-26 28 0 18 28 19 38-7" fill="none" stroke="#3a0f24" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M52 58 22 24C11 9 41 1 41 17c0 11-26 14-26 28 0 18 28 19 38-7" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="25" cy="16" r="6.5" fill="#fff" stroke="#3a0f24" stroke-width="2.5"/><circle cx="39" cy="16" r="6.5" fill="#fff" stroke="#3a0f24" stroke-width="2.5"/><g class="pup" fill="#3a0f24"><circle cx="26.5" cy="16" r="2.8"/><circle cx="40.5" cy="16" r="2.8"/></g></svg><span>Upcast</span></a><nav><a href="../#/">Trail</a><a href="../lessons.html">Lessons</a><a href="../#/arena">Arena</a><a href="../#/lab">Lab</a></nav></header>
+<div class="lesson read1" style="--c:#33307f"><header class="lh"><div class="cin2"><a href="../lessons.html#memory">Memory ravine</a><h1>C++ references and const references</h1><p>Pass data to functions without copying it</p></div></header>
+<div class="lb solo"><main>
+<section class="intro"><div><h2>Why this matters</h2><p>Copying a million-element vector just to read it is wasteful. References avoid the copy, and const promises not to change it.</p></div><div><h2>You will be able to</h2><ul><li>Choose between a value, T&amp; and const T&amp;</li><li>Change a caller's data on purpose</li><li>Avoid returning a reference to something that is gone</li></ul></div><p>This is the reading version. In the interactive one you run the code, play with the pictures and solve puzzles. <a class="b pri" href="../#/references">Open the interactive lesson</a></p></section>
+<section class="say0"><p>A <strong>reference</strong> (<code>int&amp;</code>) is another name for an existing variable. No stars, never null, and it can't be re-aimed.</p><p>The main use is passing arguments. Copying a big vector into a function is slow, and changes to a copy are lost.</p></section>
+<section class="say0"><h2>Pointer or reference?</h2><p>Both let you reach a variable that lives elsewhere. A <strong>reference</strong> is a nickname: once Robert is also called Bob, anything you do to Bob happens to Robert. You never write a star, it can't be empty, and it can't be switched to someone else.</p><p>A <strong>pointer</strong> is an address you hold. It can be empty (<code>nullptr</code>), and can be aimed at something new later.</p><p>A simple rule: use a reference by default. Use a pointer when &quot;nothing&quot; is a possible answer or when the target must change.</p></section>
+<section class="say0"><h2>Step by step: Three ways to pass</h2><pre class="scr"><span class="tk-t">void</span> <span class="tk-f">f</span>(<span class="tk-t">int</span> copy, <span class="tk-t">int</span>&amp; ref, <span class="tk-k">const</span> <span class="tk-t">int</span>&amp; peek) {
+    copy = <span class="tk-n">0</span>;
+    ref = <span class="tk-n">0</span>;
+}
+<span class="tk-t">int</span> <span class="tk-f">main</span>() {
+    <span class="tk-t">int</span> a = <span class="tk-n">1</span>, b = <span class="tk-n">2</span>, c = <span class="tk-n">3</span>;
+    <span class="tk-f">f</span>(a, b, c);
+    std::cout &lt;&lt; a &lt;&lt; b &lt;&lt; c;
+}</pre><ol><li>Three boxes.</li><li>copy is a new box. ref and peek lead back to main.</li><li>Only the copy changes.</li><li>This writes to main's b.</li><li>peek is const, so trying to change it would not compile.</li></ol></section>
+<section class="say0"><h2>Practise it</h2><p>The interactive lesson also has 1 sorting puzzle and 1 bug hunt.</p><h3>Coding challenge: Clamp them all</h3><p>Make this function force every number in the caller's vector into the range from <code>lo</code> to <code>hi</code>. Anything below <code>lo</code> becomes <code>lo</code>, anything above <code>hi</code> becomes <code>hi</code>, and the rest stay the same. The starter has the wrong parameter type, so the caller would never see the changes. Fix that too.</p></section>
+<section class="end"><div><svg class="amp " width="84" height="94.08000000000001" viewBox="0 0 64 72" aria-hidden="true">
+<path d="M22 60v8M40 60v8" stroke="#3a0f24" stroke-width="5" stroke-linecap="round"/><rect x="2" y="27" width="16" height="25" rx="6" fill="#0b8f86"/><path d="M4 34h12" stroke="#076a63" stroke-width="3"/>
+<path d="M52 58 22 24C11 9 41 1 41 17c0 11-26 14-26 28 0 18 28 19 38-7" fill="none" stroke="#3a0f24" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M52 58 22 24C11 9 41 1 41 17c0 11-26 14-26 28 0 18 28 19 38-7" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="25" cy="16" r="6.5" fill="#fff" stroke="#3a0f24" stroke-width="2.5"/><circle cx="39" cy="16" r="6.5" fill="#fff" stroke="#3a0f24" stroke-width="2.5"/><g class="pup" fill="#3a0f24"><circle cx="26.5" cy="16" r="2.8"/><circle cx="40.5" cy="16" r="2.8"/></g></svg></div><div><h2>Now try it yourself</h2><p>It runs in your browser. Free, with no sign-up.</p><nav><a class="b" href="pointers.html">Back: C++ pointers explained visually</a><a class="b pri" href="../#/references">Open the interactive lesson</a><a class="b" href="heap.html">Next: Stack vs heap memory in C++</a></nav></div></section>
+</main></div></div>
+<footer><p>Made by <a href="../#creator">M.V. Sai Siddharth</a>. <b>Upcast</b> is a free, interactive C++ course with no sign-up. <a href="../lessons.html">See every lesson</a> or <a href="https://www.linkedin.com/company/upcast-cpp/" rel="noopener">follow Upcast CPP on LinkedIn</a>.</p></footer>
+<script src="../js/visits.js"></script><script>countVisit('learn/references')</script>
+</body>
+</html>

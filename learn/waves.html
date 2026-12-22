@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wave equation simulation in C++ | Upcast</title>
+<meta name="description" content="The wave equation and the CFL condition. Sound, earthquakes, light and Wi-Fi are waves. Change one term in the heat equation and instead of fading, things…">
+<link rel="canonical" href="https://upcast-cpp.vercel.app/learn/waves.html">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Upcast"><meta property="og:url" content="https://upcast-cpp.vercel.app/learn/waves.html"><meta property="og:title" content="Wave equation simulation in C++ | Upcast"><meta property="og:description" content="The wave equation and the CFL condition. Sound, earthquakes, light and Wi-Fi are waves. Change one term in the heat equation and instead of fading, things…"><meta property="og:image" content="https://upcast-cpp.vercel.app/img/share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#3a0f24">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c81d4e'/%3E%3Cpath d='M50 54 22 22C12 8 40 1 40 15c0 10-25 13-25 26 0 17 27 18 36-7' fill='none' stroke='%23fff' stroke-width='9' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Figtree:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="../css/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Wave equation simulation in C++","description":"The wave equation and the CFL condition. Sound, earthquakes, light and Wi-Fi are waves. Change one term in the heat equation and instead of fading, things…","url":"https://upcast-cpp.vercel.app/learn/waves.html","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Interactive lesson","teaches":["Simulate a wave with two past moments","Use the CFL limit to choose a time step","Recognise interference"],"author":{"@type":"Person","name":"M.V. Sai Siddharth","url":"https://www.linkedin.com/in/m-v-sai-siddharth-2a3a23208/"},"isPartOf":{"@type":"Course","name":"Upcast: interactive C++ course","url":"https://upcast-cpp.vercel.app/"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Upcast","item":"https://upcast-cpp.vercel.app/"},{"@type":"ListItem","position":2,"name":"Lessons","item":"https://upcast-cpp.vercel.app/lessons.html"},{"@type":"ListItem","position":3,"name":"Wave equation simulation in C++","item":"https://upcast-cpp.vercel.app/learn/waves.html"}]}</script>
+</head>
+<body>
+<header class="top"><a id="logo" href="../#/" aria-label="Upcast home"><svg class="amp " width="34" height="38.080000000000005" viewBox="0 0 64 72" aria-hidden="true">
+<path d="M22 60v8M40 60v8" stroke="#3a0f24" stroke-width="5" stroke-linecap="round"/><rect x="2" y="27" width="16" height="25" rx="6" fill="#0b8f86"/><path d="M4 34h12" stroke="#076a63" stroke-width="3"/>
+<path d="M52 58 22 24C11 9 41 1 41 17c0 11-26 14-26 28 0 18 28 19 38-7" fill="none" stroke="#3a0f24" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M52 58 22 24C11 9 41 1 41 17c0 11-26 14-26 28 0 18 28 19 38-7" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="25" cy="16" r="6.5" fill="#fff" stroke="#3a0f24" stroke-width="2.5"/><circle cx="39" cy="16" r="6.5" fill="#fff" stroke="#3a0f24" stroke-width="2.5"/><g class="pup" fill="#3a0f24"><circle cx="26.5" cy="16" r="2.8"/><circle cx="40.5" cy="16" r="2.8"/></g></svg><span>Upcast</span></a><nav><a href="../#/">Trail</a><a href="../lessons.html">Lessons</a><a href="../#/arena">Arena</a><a href="../#/lab">Lab</a></nav></header>
+<div class="lesson read1" style="--c:#2b1362"><header class="lh"><div class="cin2"><a href="../lessons.html#science">The observatory</a><h1>Wave equation simulation in C++</h1><p>The wave equation and the CFL condition</p></div></header>
+<div class="lb solo"><main>
+<section class="intro"><div><h2>Why this matters</h2><p>Sound, earthquakes, light and Wi-Fi are waves. Change one term in the heat equation and instead of fading, things start to travel.</p></div><div><h2>You will be able to</h2><ul><li>Simulate a wave with two past moments</li><li>Use the CFL limit to choose a time step</li><li>Recognise interference</li></ul></div><p>This is the reading version. In the interactive one you run the code, play with the pictures and solve puzzles. <a class="b pri" href="../#/waves">Open the interactive lesson</a></p></section>
+<section class="say0"><p>Heat has no memory. Water does: it <strong>overshoots</strong>. A pushed square keeps moving after the push.</p><p>So each step needs two moments, now and before: <code>next = 2 * now - before + c² * (neighbours - 4 * now)</code>. That one change turns fading into travelling. Tap the water.</p></section>
+<section class="say0"><p><strong>From zero: why does a wave travel?</strong> Hold a rope between two people and lift one point. Its neighbours are lower, so they pull it down. The rule is the same as for heat: the pull is (neighbours' average - me).</p><p>But here's the difference. For heat, that pull changes the <strong>temperature</strong> directly. For a rope, it changes the <strong>speed</strong>. The point speeds up towards the middle, arrives at full speed, shoots past, and is pulled back from the other side. Meanwhile it has tugged its neighbours, and they tug theirs. That's how the bump moves along.</p><p>Nothing in the rope travels sideways. Only the shape does.</p></section>
+<section class="say0"><p><strong>Where the formula comes from.</strong> We need a speed, but we store only heights. No problem: speed is how far it moved since the last step, <strong>now - before</strong>.</p><p>Keep that speed: next = now + (now - before) = 2·now - before<br>Add the pull: + c² · (neighbours - me, for each neighbour)</p><p>In one dimension: <strong>next = 2·now - before + c² · (left + right - 2·now)</strong></p><p><strong>With numbers.</strong> now = 4, before = 3, the neighbours are 6 and 4, and c² = 0.5. Carrying on gives 2·4 - 3 = 5. The pull is 0.5 · (10 - 8) = 1, upwards. So next = <strong>6</strong>.</p><p><strong>Why it can explode.</strong> In one step, a square hears only from its direct neighbours. So news can travel one square per step at most. If the real wave should move faster than that, the grid can't deliver the news in time, and the numbers run away. In one dimension c² must stay at or below 1. In two dimensions the limit is 0.5, because a diagonal needs two hops.</p></section>
+<section><pre class="scr"><span class="tk-p">#include &lt;algorithm&gt;</span>
+<span class="tk-p">#include &lt;cmath&gt;</span>
+<span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;vector&gt;</span>
+
+<span class="tk-k">const</span> <span class="tk-t">int</span> W = <span class="tk-n">48</span>, H = <span class="tk-n">27</span>;
+<span class="tk-k">using</span> Grid = std::<span class="tk-t">vector</span>&lt;std::<span class="tk-t">vector</span>&lt;<span class="tk-t">double</span>&gt;&gt;;
+
+<span class="tk-t">int</span> <span class="tk-f">main</span>() {
+    Grid <span class="tk-f">now</span>(H, std::<span class="tk-t">vector</span>&lt;<span class="tk-t">double</span>&gt;(W)), before = now;
+
+    <span class="tk-k">for</span> (<span class="tk-t">int</span> t = <span class="tk-n">0</span>; t &lt; <span class="tk-n">88</span>; t++) {
+        now[<span class="tk-n">9</span>][<span class="tk-n">12</span>]  = std::<span class="tk-f">sin</span>(t * <span class="tk-n">0.5</span>);        <span class="tk-c">// two singing stones</span>
+        now[<span class="tk-n">17</span>][<span class="tk-n">35</span>] = std::<span class="tk-f">sin</span>(t * <span class="tk-n">0.5</span>);
+
+        Grid next = now;
+        <span class="tk-k">for</span> (<span class="tk-t">int</span> y = <span class="tk-n">1</span>; y &lt; H - <span class="tk-n">1</span>; y++)
+            <span class="tk-k">for</span> (<span class="tk-t">int</span> x = <span class="tk-n">1</span>; x &lt; W - <span class="tk-n">1</span>; x++)
+                next[y][x] = <span class="tk-n">2</span> * now[y][x] - before[y][x]
+                    + <span class="tk-n">0.25</span> * (now[y - <span class="tk-n">1</span>][x] + now[y + <span class="tk-n">1</span>][x] + now[y][x - <span class="tk-n">1</span>] + now[y][x + <span class="tk-n">1</span>] - <span class="tk-n">4</span> * now[y][x]);
+        before = now;
+        now = next;
+
+        <span class="tk-k">if</span> (t % <span class="tk-n">4</span>) <span class="tk-k">continue</span>;                    <span class="tk-c">// film every 4th step</span>
+        <span class="tk-k">for</span> (<span class="tk-k">auto</span>&amp; row : now) {
+            <span class="tk-k">for</span> (<span class="tk-t">double</span> v : row) std::cout &lt;&lt; <span class="tk-s">&quot;0123456789abcdefghijklmnopqrstuvwxyz&quot;</span>[std::<span class="tk-f">clamp</span>(<span class="tk-t">int</span>(<span class="tk-n">18</span> + v * <span class="tk-n">34</span>), <span class="tk-n">0</span>, <span class="tk-n">35</span>)];
+            std::cout &lt;&lt; <span class="tk-s">&quot;\n&quot;</span>;
+        }
+        std::cout &lt;&lt; <span class="tk-s">&quot;\n&quot;</span>;
+    }
+}</pre><p class="note">Where do the two waves cancel? Slow one stone down to 0.3, or move them closer together.</p></section>
+<section class="say0"><h2>Three moments in time</h2><pre class="scr">Grid next = now;
+next[y][x] = <span class="tk-n">2</span> * now[y][x] - before[y][x]
+    + <span class="tk-n">0.25</span> * (now[y - <span class="tk-n">1</span>][x] + now[y + <span class="tk-n">1</span>][x] + now[y][x - <span class="tk-n">1</span>] + now[y][x + <span class="tk-n">1</span>] - <span class="tk-n">4</span> * now[y][x]);
+before = now;
+now = next;</pre><ul><li><code>Grid next</code> The future, one step ahead.</li><li><code>2 * now[y][x] - before[y][x]</code> Carry on moving as you were. This is the memory that heat does not have.</li><li><code>0.25</code> c², the wave speed squared, measured in squares per step. So the wave moves half a square each step.</li><li><code>- 4 * now[y][x]</code> The pull towards the neighbours, exactly as for heat.</li><li><code>before = now</code> Shift time along: the present becomes the past…</li><li><code>now = next</code> …and the future becomes the present. Swap these two lines, and <code>before</code> would equal <code>now</code>: no memory, no wave.</li></ul></section>
+<section class="say0"><h2>What is interference?</h2><p>Waves add. Where two crests meet, the water is twice as high. Where a crest meets a dip of the same size, it's flat, although both waves are still there and carry on afterwards.</p><p>With two slits, some places are the same distance from both, so crests always arrive together: a bright beam. At others, one path is half a wavelength longer, so a crest always meets a dip: permanent calm. Noise-cancelling headphones work like this. Keep the idea in mind for the quantum lesson.</p></section>
+<section class="say0"><h2>Practise it</h2><p>The interactive lesson also has 1 gap puzzle and 1 quick question.</p><h3>Coding challenge: Pluck a string</h3><p>Write <code>waveStep(now, before, c2)</code> for a string fixed at both ends. It returns the next shape.</p><p>Every inner point becomes 2·now[i] - before[i] + c2 · (now[i-1] + now[i+1] - 2·now[i]). The first and last points are 0.</p></section>
+<section class="end"><div><svg class="amp " width="84" height="94.08000000000001" viewBox="0 0 64 72" aria-hidden="true">
+<path d="M22 60v8M40 60v8" stroke="#3a0f24" stroke-width="5" stroke-linecap="round"/><rect x="2" y="27" width="16" height="25" rx="6" fill="#0b8f86"/><path d="M4 34h12" stroke="#076a63" stroke-width="3"/>
+<path d="M52 58 22 24C11 9 41 1 41 17c0 11-26 14-26 28 0 18 28 19 38-7" fill="none" stroke="#3a0f24" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M52 58 22 24C11 9 41 1 41 17c0 11-26 14-26 28 0 18 28 19 38-7" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="25" cy="16" r="6.5" fill="#fff" stroke="#3a0f24" stroke-width="2.5"/><circle cx="39" cy="16" r="6.5" fill="#fff" stroke="#3a0f24" stroke-width="2.5"/><g class="pup" fill="#3a0f24"><circle cx="26.5" cy="16" r="2.8"/><circle cx="40.5" cy="16" r="2.8"/></g></svg></div><div><h2>Now try it yourself</h2><p>It runs in your browser. Free, with no sign-up.</p><nav><a class="b" href="heat.html">Back: Heat equation simulation in C++</a><a class="b pri" href="../#/waves">Open the interactive lesson</a><a class="b" href="fluids.html">Next: Fluid simulation and Jacobi iteration in C++</a></nav></div></section>
+</main></div></div>
+<footer><p>Made by <a href="../#creator">M.V. Sai Siddharth</a>. <b>Upcast</b> is a free, interactive C++ course with no sign-up. <a href="../lessons.html">See every lesson</a> or <a href="https://www.linkedin.com/company/upcast-cpp/" rel="noopener">follow Upcast CPP on LinkedIn</a>.</p></footer>
+<script src="../js/visits.js"></script><script>countVisit('learn/waves')</script>
+</body>
+</html>

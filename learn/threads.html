@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C++ threads, mutex and data races | Upcast</title>
+<meta name="description" content="Split work across processor cores without corrupting data. Every modern computer has several cores, and one thread uses only one. Sharing data between…">
+<link rel="canonical" href="https://upcast-cpp.vercel.app/learn/threads.html">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Upcast"><meta property="og:url" content="https://upcast-cpp.vercel.app/learn/threads.html"><meta property="og:title" content="C++ threads, mutex and data races | Upcast"><meta property="og:description" content="Split work across processor cores without corrupting data. Every modern computer has several cores, and one thread uses only one. Sharing data between…"><meta property="og:image" content="https://upcast-cpp.vercel.app/img/share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#3a0f24">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c81d4e'/%3E%3Cpath d='M50 54 22 22C12 8 40 1 40 15c0 10-25 13-25 26 0 17 27 18 36-7' fill='none' stroke='%23fff' stroke-width='9' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Figtree:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="../css/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"C++ threads, mutex and data races","description":"Split work across processor cores without corrupting data. Every modern computer has several cores, and one thread uses only one. Sharing data between…","url":"https://upcast-cpp.vercel.app/learn/threads.html","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Interactive lesson","teaches":["Start and join threads","Protect shared data with a mutex","Recognise and avoid deadlock"],"author":{"@type":"Person","name":"M.V. Sai Siddharth","url":"https://www.linkedin.com/in/m-v-sai-siddharth-2a3a23208/"},"isPartOf":{"@type":"Course","name":"Upcast: interactive C++ course","url":"https://upcast-cpp.vercel.app/"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Upcast","item":"https://upcast-cpp.vercel.app/"},{"@type":"ListItem","position":2,"name":"Lessons","item":"https://upcast-cpp.vercel.app/lessons.html"},{"@type":"ListItem","position":3,"name":"C++ threads, mutex and data races","item":"https://upcast-cpp.vercel.app/learn/threads.html"}]}</script>
+</head>
+<body>
+<header class="top"><a id="logo" href="../#/" aria-label="Upcast home"><svg class="amp " width="34" height="38.080000000000005" viewBox="0 0 64 72" aria-hidden="true">
+<path d="M22 60v8M40 60v8" stroke="#3a0f24" stroke-width="5" stroke-linecap="round"/><rect x="2" y="27" width="16" height="25" rx="6" fill="#0b8f86"/><path d="M4 34h12" stroke="#076a63" stroke-width="3"/>
+<path d="M52 58 22 24C11 9 41 1 41 17c0 11-26 14-26 28 0 18 28 19 38-7" fill="none" stroke="#3a0f24" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M52 58 22 24C11 9 41 1 41 17c0 11-26 14-26 28 0 18 28 19 38-7" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="25" cy="16" r="6.5" fill="#fff" stroke="#3a0f24" stroke-width="2.5"/><circle cx="39" cy="16" r="6.5" fill="#fff" stroke="#3a0f24" stroke-width="2.5"/><g class="pup" fill="#3a0f24"><circle cx="26.5" cy="16" r="2.8"/><circle cx="40.5" cy="16" r="2.8"/></g></svg><span>Upcast</span></a><nav><a href="../#/">Trail</a><a href="../lessons.html">Lessons</a><a href="../#/arena">Arena</a><a href="../#/lab">Lab</a></nav></header>
+<div class="lesson read1" style="--c:#1c2a4a"><header class="lh"><div class="cin2"><a href="../lessons.html#summit">The summit</a><h1>C++ threads, mutex and data races</h1><p>Split work across processor cores without corrupting data</p></div></header>
+<div class="lb solo"><main>
+<section class="intro"><div><h2>Why this matters</h2><p>Every modern computer has several cores, and one thread uses only one. Sharing data between threads is where things go wrong, so you will cause that first.</p></div><div><h2>You will be able to</h2><ul><li>Start and join threads</li><li>Protect shared data with a mutex</li><li>Recognise and avoid deadlock</li></ul></div><p>This is the reading version. In the interactive one you run the code, play with the pictures and solve puzzles. <a class="b pri" href="../#/threads">Open the interactive lesson</a></p></section>
+<section class="say0"><p>A <strong>thread</strong> is a second line of execution through your program, sharing the same memory. That sharing is the power and the danger.</p><p><code>counter++</code> looks like one step but is really three: load, add, store. You're the scheduler here. Try to make two increments add up to 1.</p></section>
+<section class="say0"><h2>Threads in a kitchen</h2><p>One cook can chop, then boil, then wash up. Two cooks can work at once, sharing the kitchen. Dinner is ready sooner, unless both reach for the only knife.</p><p>The cooks are <strong>threads</strong>, the kitchen is <strong>memory</strong>, and the knife is shared data. A <strong>mutex</strong> is the rule &quot;take the token before you use the knife, and give it back afterwards&quot;.</p><p>If they spend their time waiting for the token, two cooks are no faster than one. The best plan gives each cook their own board, knife and vegetables.</p></section>
+<section><pre class="scr"><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;mutex&gt;</span>
+<span class="tk-p">#include &lt;thread&gt;</span>
+
+<span class="tk-t">int</span> counter = <span class="tk-n">0</span>;
+std::<span class="tk-t">mutex</span> m;
+
+<span class="tk-t">void</span> <span class="tk-f">work</span>() {
+    <span class="tk-k">for</span> (<span class="tk-t">int</span> i = <span class="tk-n">0</span>; i &lt; <span class="tk-n">100000</span>; i++) {
+        std::lock_guard lock{m};     <span class="tk-c">// RAII: unlocks by itself</span>
+        counter++;
+    }
+}
+
+<span class="tk-t">int</span> <span class="tk-f">main</span>() {
+    {
+        std::<span class="tk-t">jthread</span> a{work}, b{work};   <span class="tk-c">// jthread joins by itself</span>
+    }
+    std::cout &lt;&lt; counter &lt;&lt; <span class="tk-s">&quot;\n&quot;</span>;
+}</pre><p class="note">Remove the lock_guard line and run it a few times. The answer may change, or may look fine, which is worse.</p></section>
+<section class="say0"><h2>Practise it</h2><p>The interactive lesson also has 1 quick question and 1 bug hunt.</p><h3>Coding challenge: Parallel sum</h3><p>Add up a big vector using several threads.</p><p>1. Divide the vector into <code>parts</code> pieces of nearly equal size.<br>2. Start one <code>std::jthread</code> for each piece. It adds up its piece and stores the result in its own <code>slot</code>.<br>3. When all the threads have finished, return the sum of the slots.</p><p>There may be more parts than numbers, so some pieces can be empty.</p></section>
+<section class="end"><div><svg class="amp " width="84" height="94.08000000000001" viewBox="0 0 64 72" aria-hidden="true">
+<path d="M22 60v8M40 60v8" stroke="#3a0f24" stroke-width="5" stroke-linecap="round"/><rect x="2" y="27" width="16" height="25" rx="6" fill="#0b8f86"/><path d="M4 34h12" stroke="#076a63" stroke-width="3"/>
+<path d="M52 58 22 24C11 9 41 1 41 17c0 11-26 14-26 28 0 18 28 19 38-7" fill="none" stroke="#3a0f24" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M52 58 22 24C11 9 41 1 41 17c0 11-26 14-26 28 0 18 28 19 38-7" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="25" cy="16" r="6.5" fill="#fff" stroke="#3a0f24" stroke-width="2.5"/><circle cx="39" cy="16" r="6.5" fill="#fff" stroke="#3a0f24" stroke-width="2.5"/><g class="pup" fill="#3a0f24"><circle cx="26.5" cy="16" r="2.8"/><circle cx="40.5" cy="16" r="2.8"/></g></svg></div><div><h2>Now try it yourself</h2><p>It runs in your browser. Free, with no sign-up.</p><nav><a class="b" href="modern-boss.html">Back: Build a calculator in C++</a><a class="b pri" href="../#/threads">Open the interactive lesson</a><a class="b" href="sync.html">Next: C++ thread synchronisation: atomic, async and waiting</a></nav></div></section>
+</main></div></div>
+<footer><p>Made by <a href="../#creator">M.V. Sai Siddharth</a>. <b>Upcast</b> is a free, interactive C++ course with no sign-up. <a href="../lessons.html">See every lesson</a> or <a href="https://www.linkedin.com/company/upcast-cpp/" rel="noopener">follow Upcast CPP on LinkedIn</a>.</p></footer>
+<script src="../js/visits.js"></script><script>countVisit('learn/threads')</script>
+</body>
+</html>

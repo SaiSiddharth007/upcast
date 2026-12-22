@@ -156,3 +156,5 @@ footer{background:#3a0f24;color:#fff;padding:34px max(5vw,16px);display:flex;fle
 .sim .b:not(.pri){background:#24104a;border-color:#6a4aa8;color:#fff}.sim .inl.grow{flex:1 1 220px}.sim input[type=range]{accent-color:#ffc62e}.sim p.say{font-size:18px}
 .film{margin:0 0 10px}.film canvas{display:block;width:100%;border-radius:14px;box-shadow:0 18px 50px -20px #6a2be0aa}.film figcaption{margin-top:8px;font-weight:600;color:var(--mut)}.res h4{margin:16px 0 8px;font-size:20px}
 .campband:has(.skyfilm){position:relative;overflow:hidden;background:radial-gradient(120% 90% at 50% 50%,#3d1a86,#1a0a40 60%,#0e051e)}.skyfilm{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.skyfilm~.cin{position:relative}
+
+.read1 .lh{padding-bottom:clamp(26px,4vw,54px)}.read1 .say0{max-width:none}.read1 .say0>p{max-width:41em}.read1 .say0 h2{font-size:26px;margin:0 0 12px}.read1 .say0 h3{margin:22px 0 8px}.read1 .say0 .scr{margin:0 0 14px}.read1 li{margin:7px 0;overflow-wrap:anywhere}.read1 .intro .b{display:flex;width:fit-content;margin:14px 0 2px}.read1 h1{overflow-wrap:anywhere}

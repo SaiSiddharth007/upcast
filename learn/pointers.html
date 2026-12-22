@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C++ pointers explained visually | Upcast</title>
+<meta name="description" content="Store the address of a variable and use it to change the variable. Pointers explain how C++ works underneath: arrays, objects and dynamic memory all rest on…">
+<link rel="canonical" href="https://upcast-cpp.vercel.app/learn/pointers.html">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Upcast"><meta property="og:url" content="https://upcast-cpp.vercel.app/learn/pointers.html"><meta property="og:title" content="C++ pointers explained visually | Upcast"><meta property="og:description" content="Store the address of a variable and use it to change the variable. Pointers explain how C++ works underneath: arrays, objects and dynamic memory all rest on…"><meta property="og:image" content="https://upcast-cpp.vercel.app/img/share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#3a0f24">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c81d4e'/%3E%3Cpath d='M50 54 22 22C12 8 40 1 40 15c0 10-25 13-25 26 0 17 27 18 36-7' fill='none' stroke='%23fff' stroke-width='9' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Figtree:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="../css/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"C++ pointers explained visually","description":"Store the address of a variable and use it to change the variable. Pointers explain how C++ works underneath: arrays, objects and dynamic memory all rest on…","url":"https://upcast-cpp.vercel.app/learn/pointers.html","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Interactive lesson","teaches":["Use & to get an address and * to follow it","Tell apart moving a pointer and changing its target","Change a caller's variable from inside a function"],"author":{"@type":"Person","name":"M.V. Sai Siddharth","url":"https://www.linkedin.com/in/m-v-sai-siddharth-2a3a23208/"},"isPartOf":{"@type":"Course","name":"Upcast: interactive C++ course","url":"https://upcast-cpp.vercel.app/"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Upcast","item":"https://upcast-cpp.vercel.app/"},{"@type":"ListItem","position":2,"name":"Lessons","item":"https://upcast-cpp.vercel.app/lessons.html"},{"@type":"ListItem","position":3,"name":"C++ pointers explained visually","item":"https://upcast-cpp.vercel.app/learn/pointers.html"}]}</script>
+</head>
+<body>
+<header class="top"><a id="logo" href="../#/" aria-label="Upcast home"><svg class="amp " width="34" height="38.080000000000005" viewBox="0 0 64 72" aria-hidden="true">
+<path d="M22 60v8M40 60v8" stroke="#3a0f24" stroke-width="5" stroke-linecap="round"/><rect x="2" y="27" width="16" height="25" rx="6" fill="#0b8f86"/><path d="M4 34h12" stroke="#076a63" stroke-width="3"/>
+<path d="M52 58 22 24C11 9 41 1 41 17c0 11-26 14-26 28 0 18 28 19 38-7" fill="none" stroke="#3a0f24" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M52 58 22 24C11 9 41 1 41 17c0 11-26 14-26 28 0 18 28 19 38-7" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="25" cy="16" r="6.5" fill="#fff" stroke="#3a0f24" stroke-width="2.5"/><circle cx="39" cy="16" r="6.5" fill="#fff" stroke="#3a0f24" stroke-width="2.5"/><g class="pup" fill="#3a0f24"><circle cx="26.5" cy="16" r="2.8"/><circle cx="40.5" cy="16" r="2.8"/></g></svg><span>Upcast</span></a><nav><a href="../#/">Trail</a><a href="../lessons.html">Lessons</a><a href="../#/arena">Arena</a><a href="../#/lab">Lab</a></nav></header>
+<div class="lesson read1" style="--c:#33307f"><header class="lh"><div class="cin2"><a href="../lessons.html#memory">Memory ravine</a><h1>C++ pointers explained visually</h1><p>Store the address of a variable and use it to change the variable</p></div></header>
+<div class="lb solo"><main>
+<section class="intro"><div><h2>Why this matters</h2><p>Pointers explain how C++ works underneath: arrays, objects and dynamic memory all rest on them. Go slowly here, because it pays off for the rest of the course.</p></div><div><h2>You will be able to</h2><ul><li>Use &amp; to get an address and * to follow it</li><li>Tell apart moving a pointer and changing its target</li><li>Change a caller's variable from inside a function</li></ul></div><p>This is the reading version. In the interactive one you run the code, play with the pictures and solve puzzles. <a class="b pri" href="../#/pointers">Open the interactive lesson</a></p></section>
+<section class="say0"><p>Memory is one long street of numbered houses. Every variable lives at an <strong>address</strong>.</p><p>A <strong>pointer</strong> is a variable that holds an address. <code>&amp;x</code> asks &quot;where does x live?&quot; and <code>*p</code> means &quot;go to that address&quot;. Drive one yourself:</p></section>
+<section class="say0"><h2>Pointers, one more time, slowly</h2><p>You have a friend's <strong>house</strong>, and a slip of paper with the <strong>address</strong>. They're different things. Copying the paper doesn't copy the house. Two people can hold the same address. You can cross it out and write another. And if the house is knocked down, the paper still exists, but following it leads to trouble.</p><p>A pointer is the slip of paper.</p><p>The star has two meanings, which is what confuses everyone. In a <strong>declaration</strong>, <code>int* p</code> means &quot;p is a pointer to an int&quot;. In an <strong>expression</strong>, <code>*p</code> means &quot;go to the address and use what's there&quot;.</p></section>
+<section class="say0"><h2>Every star and ampersand</h2><pre class="scr"><span class="tk-t">int</span> x = <span class="tk-n">5</span>;
+<span class="tk-t">int</span>* p = &amp;x;
+*p = <span class="tk-n">9</span>;
+<span class="tk-t">int</span> y = *p;
+<span class="tk-t">int</span>* q = p;</pre><ul><li><code>int x = 5;</code> An ordinary box. Say it lives at address 0x7ff0.</li><li><code>int* p</code> A box meant for holding the <strong>address</strong> of an int.</li><li><code>&amp;x</code> &quot;Address of x&quot;. So p now contains 0x7ff0.</li><li><code>*p = 9;</code> Star on the left: go there and <strong>write</strong>. x becomes 9.</li><li><code>*p;</code> Star on the right: go there and <strong>read</strong>. y becomes a separate box holding 9.</li><li><code>= p;</code> No star: copy the address itself. q and p now both point at x.</li></ul></section>
+<section class="say0"><h2>Step by step: Changing x without saying x</h2><pre class="scr"><span class="tk-t">int</span> x = <span class="tk-n">5</span>;
+<span class="tk-t">int</span> y = <span class="tk-n">8</span>;
+<span class="tk-t">int</span>* p = &amp;x;
+*p = <span class="tk-n">50</span>;
+p = &amp;y;
+*p += <span class="tk-n">1</span>;
+std::cout &lt;&lt; x &lt;&lt; <span class="tk-s">&quot; &quot;</span> &lt;&lt; y;</pre><ol><li>An ordinary box.</li><li>Another.</li><li>p holds x's address. We draw that as an arrow.</li><li>Follow the arrow and write 50. x changes!</li><li>No star: this moves the arrow itself.</li><li>Follow it again. Now y changes.</li><li>With a star: the target. Without: the arrow.</li></ol></section>
+<section class="say0"><h2>Practise it</h2><p>The interactive lesson also has 1 predict-the-output puzzle and 1 quick question.</p><h3>Coding challenge: Swap by address</h3><p>Write a function that swaps the values of two variables that belong to the caller. You receive their <strong>addresses</strong>, so follow the pointers with <code>*</code>. Don't use <code>std::swap</code>.</p></section>
+<section class="end"><div><svg class="amp " width="84" height="94.08000000000001" viewBox="0 0 64 72" aria-hidden="true">
+<path d="M22 60v8M40 60v8" stroke="#3a0f24" stroke-width="5" stroke-linecap="round"/><rect x="2" y="27" width="16" height="25" rx="6" fill="#0b8f86"/><path d="M4 34h12" stroke="#076a63" stroke-width="3"/>
+<path d="M52 58 22 24C11 9 41 1 41 17c0 11-26 14-26 28 0 18 28 19 38-7" fill="none" stroke="#3a0f24" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M52 58 22 24C11 9 41 1 41 17c0 11-26 14-26 28 0 18 28 19 38-7" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="25" cy="16" r="6.5" fill="#fff" stroke="#3a0f24" stroke-width="2.5"/><circle cx="39" cy="16" r="6.5" fill="#fff" stroke="#3a0f24" stroke-width="2.5"/><g class="pup" fill="#3a0f24"><circle cx="26.5" cy="16" r="2.8"/><circle cx="40.5" cy="16" r="2.8"/></g></svg></div><div><h2>Now try it yourself</h2><p>It runs in your browser. Free, with no sign-up.</p><nav><a class="b" href="collections-boss.html">Back: Word counter and Game of Life in C++</a><a class="b pri" href="../#/pointers">Open the interactive lesson</a><a class="b" href="references.html">Next: C++ references and const references</a></nav></div></section>
+</main></div></div>
+<footer><p>Made by <a href="../#creator">M.V. Sai Siddharth</a>. <b>Upcast</b> is a free, interactive C++ course with no sign-up. <a href="../lessons.html">See every lesson</a> or <a href="https://www.linkedin.com/company/upcast-cpp/" rel="noopener">follow Upcast CPP on LinkedIn</a>.</p></footer>
+<script src="../js/visits.js"></script><script>countVisit('learn/pointers')</script>
+</body>
+</html>

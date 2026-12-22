@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C++ variables and data types for beginners | Upcast</title>
+<meta name="description" content="Store numbers, text and yes/no values, and change them. A program that remembers nothing can do very little. Variables are its memory, and in C++ each one…">
+<link rel="canonical" href="https://upcast-cpp.vercel.app/learn/variables.html">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Upcast"><meta property="og:url" content="https://upcast-cpp.vercel.app/learn/variables.html"><meta property="og:title" content="C++ variables and data types for beginners | Upcast"><meta property="og:description" content="Store numbers, text and yes/no values, and change them. A program that remembers nothing can do very little. Variables are its memory, and in C++ each one…"><meta property="og:image" content="https://upcast-cpp.vercel.app/img/share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#3a0f24">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c81d4e'/%3E%3Cpath d='M50 54 22 22C12 8 40 1 40 15c0 10-25 13-25 26 0 17 27 18 36-7' fill='none' stroke='%23fff' stroke-width='9' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Figtree:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="../css/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"C++ variables and data types for beginners","description":"Store numbers, text and yes/no values, and change them. A program that remembers nothing can do very little. Variables are its memory, and in C++ each one…","url":"https://upcast-cpp.vercel.app/learn/variables.html","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Interactive lesson","teaches":["Create int, double, char, bool and string variables","Pick the right type for a value","Swap two variables"],"author":{"@type":"Person","name":"M.V. Sai Siddharth","url":"https://www.linkedin.com/in/m-v-sai-siddharth-2a3a23208/"},"isPartOf":{"@type":"Course","name":"Upcast: interactive C++ course","url":"https://upcast-cpp.vercel.app/"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Upcast","item":"https://upcast-cpp.vercel.app/"},{"@type":"ListItem","position":2,"name":"Lessons","item":"https://upcast-cpp.vercel.app/lessons.html"},{"@type":"ListItem","position":3,"name":"C++ variables and data types for beginners","item":"https://upcast-cpp.vercel.app/learn/variables.html"}]}</script>
+</head>
+<body>
+<header class="top"><a id="logo" href="../#/" aria-label="Upcast home"><svg class="amp " width="34" height="38.080000000000005" viewBox="0 0 64 72" aria-hidden="true">
+<path d="M22 60v8M40 60v8" stroke="#3a0f24" stroke-width="5" stroke-linecap="round"/><rect x="2" y="27" width="16" height="25" rx="6" fill="#0b8f86"/><path d="M4 34h12" stroke="#076a63" stroke-width="3"/>
+<path d="M52 58 22 24C11 9 41 1 41 17c0 11-26 14-26 28 0 18 28 19 38-7" fill="none" stroke="#3a0f24" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M52 58 22 24C11 9 41 1 41 17c0 11-26 14-26 28 0 18 28 19 38-7" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="25" cy="16" r="6.5" fill="#fff" stroke="#3a0f24" stroke-width="2.5"/><circle cx="39" cy="16" r="6.5" fill="#fff" stroke="#3a0f24" stroke-width="2.5"/><g class="pup" fill="#3a0f24"><circle cx="26.5" cy="16" r="2.8"/><circle cx="40.5" cy="16" r="2.8"/></g></svg><span>Upcast</span></a><nav><a href="../#/">Trail</a><a href="../lessons.html">Lessons</a><a href="../#/arena">Arena</a><a href="../#/lab">Lab</a></nav></header>
+<div class="lesson read1" style="--c:#c81d4e"><header class="lh"><div class="cin2"><a href="../lessons.html#base">Base camp</a><h1>C++ variables and data types for beginners</h1><p>Store numbers, text and yes/no values, and change them</p></div></header>
+<div class="lb solo"><main>
+<section class="intro"><div><h2>Why this matters</h2><p>A program that remembers nothing can do very little. Variables are its memory, and in C++ each one has a type that decides what fits.</p></div><div><h2>You will be able to</h2><ul><li>Create int, double, char, bool and string variables</li><li>Pick the right type for a value</li><li>Swap two variables</li></ul></div><p>This is the reading version. In the interactive one you run the code, play with the pictures and solve puzzles. <a class="b pri" href="../#/variables">Open the interactive lesson</a></p></section>
+<section class="say0"><p>A <strong>variable</strong> is a named box in memory. In C++ each box has a <strong>type</strong>, chosen when you create it, which fixes what fits inside and how much room it takes.</p></section>
+<section class="say0"><h2>What is a variable, slowly</h2><p>Think of a labelled box. <code>int age = 20;</code> does three things: it finds a free box big enough for a whole number, sticks the label <code>age</code> on it, and puts 20 inside.</p><p>Later <code>age</code> means &quot;whatever is in that box now&quot;. Writing <code>age = 21;</code> throws out the 20 and puts in 21. The <code>=</code> is not a claim that two things are equal, as in maths. It's an action: <strong>take the right side, store it on the left</strong>. So <code>age = age + 1;</code> makes sense: read the box, add one, put it back.</p><p>Names may use letters, digits and underscores, but can't start with a digit. <code>Age</code> and <code>age</code> are different names.</p></section>
+<section><pre class="scr"><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;string&gt;</span>
+
+<span class="tk-t">int</span> <span class="tk-f">main</span>() {
+    <span class="tk-t">int</span> altitude = <span class="tk-n">1200</span>;          <span class="tk-c">// whole numbers</span>
+    <span class="tk-t">double</span> temperature = -<span class="tk-n">3.5</span>;    <span class="tk-c">// numbers with a fraction</span>
+    <span class="tk-t">char</span> grade = <span class="tk-s">'A'</span>;             <span class="tk-c">// exactly one character</span>
+    <span class="tk-t">bool</span> roped = <span class="tk-k">true</span>;            <span class="tk-c">// true or false</span>
+    std::<span class="tk-t">string</span> name = <span class="tk-s">&quot;Amp&quot;</span>;     <span class="tk-c">// text</span>
+
+    altitude = altitude + <span class="tk-n">300</span>;    <span class="tk-c">// reuse the box, new value</span>
+    std::cout &lt;&lt; name &lt;&lt; <span class="tk-s">&quot; is at &quot;</span> &lt;&lt; altitude &lt;&lt; <span class="tk-s">&quot; m, &quot;</span>
+              &lt;&lt; temperature &lt;&lt; <span class="tk-s">&quot; C, grade &quot;</span> &lt;&lt; grade
+              &lt;&lt; <span class="tk-s">&quot;, roped: &quot;</span> &lt;&lt; roped &lt;&lt; <span class="tk-s">&quot;\n&quot;</span>;
+}</pre><p class="note"><code>true</code> prints as 1. Add <code>std::boolalpha &lt;&lt;</code> before <code>roped</code> to see the word.</p></section>
+<section class="say0"><p>An <code>int</code> is usually 32 bits, which reaches about 2.1 billion. Here is a small 8-bit box to play with. Flip the bits, then keep adding 1 at the top of the range and see what happens.</p></section>
+<section class="say0"><h2>Practise it</h2><p>The interactive lesson also has 1 sorting puzzle, 1 predict-the-output puzzle, 1 trace-by-hand puzzle and 1 quick question.</p><h3>Coding challenge: Trail sign</h3><p>Make a signpost out of two variables.</p><p>1. Create an <code>int</code> called <code>km</code> with the value 12.<br>2. Create a <code>std::string</code> called <code>place</code> with the value <code>Summit</code>.<br>3. Print the place, a colon and a space, the distance, and then <code> km</code>. Use the variables rather than typing the values again.</p></section>
+<section class="end"><div><svg class="amp " width="84" height="94.08000000000001" viewBox="0 0 64 72" aria-hidden="true">
+<path d="M22 60v8M40 60v8" stroke="#3a0f24" stroke-width="5" stroke-linecap="round"/><rect x="2" y="27" width="16" height="25" rx="6" fill="#0b8f86"/><path d="M4 34h12" stroke="#076a63" stroke-width="3"/>
+<path d="M52 58 22 24C11 9 41 1 41 17c0 11-26 14-26 28 0 18 28 19 38-7" fill="none" stroke="#3a0f24" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M52 58 22 24C11 9 41 1 41 17c0 11-26 14-26 28 0 18 28 19 38-7" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="25" cy="16" r="6.5" fill="#fff" stroke="#3a0f24" stroke-width="2.5"/><circle cx="39" cy="16" r="6.5" fill="#fff" stroke="#3a0f24" stroke-width="2.5"/><g class="pup" fill="#3a0f24"><circle cx="26.5" cy="16" r="2.8"/><circle cx="40.5" cy="16" r="2.8"/></g></svg></div><div><h2>Now try it yourself</h2><p>It runs in your browser. Free, with no sign-up.</p><nav><a class="b" href="hello.html">Back: C++ Hello World explained line by line</a><a class="b pri" href="../#/variables">Open the interactive lesson</a><a class="b" href="math.html">Next: C++ arithmetic, integer division and modulo</a></nav></div></section>
+</main></div></div>
+<footer><p>Made by <a href="../#creator">M.V. Sai Siddharth</a>. <b>Upcast</b> is a free, interactive C++ course with no sign-up. <a href="../lessons.html">See every lesson</a> or <a href="https://www.linkedin.com/company/upcast-cpp/" rel="noopener">follow Upcast CPP on LinkedIn</a>.</p></footer>
+<script src="../js/visits.js"></script><script>countVisit('learn/variables')</script>
+</body>
+</html>

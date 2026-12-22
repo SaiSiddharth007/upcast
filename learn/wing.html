@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lift, drag and glider simulation in C++ | Upcast</title>
+<meta name="description" content="Aerospace and mechanical engineering: airflow, lift and flight. Aircraft, wind turbines, fans, racing cars and rockets are all designed by simulating air…">
+<link rel="canonical" href="https://upcast-cpp.vercel.app/learn/wing.html">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Upcast"><meta property="og:url" content="https://upcast-cpp.vercel.app/learn/wing.html"><meta property="og:title" content="Lift, drag and glider simulation in C++ | Upcast"><meta property="og:description" content="Aerospace and mechanical engineering: airflow, lift and flight. Aircraft, wind turbines, fans, racing cars and rockets are all designed by simulating air…"><meta property="og:image" content="https://upcast-cpp.vercel.app/img/share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#3a0f24">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c81d4e'/%3E%3Cpath d='M50 54 22 22C12 8 40 1 40 15c0 10-25 13-25 26 0 17 27 18 36-7' fill='none' stroke='%23fff' stroke-width='9' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Figtree:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="../css/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Lift, drag and glider simulation in C++","description":"Aerospace and mechanical engineering: airflow, lift and flight. Aircraft, wind turbines, fans, racing cars and rockets are all designed by simulating air…","url":"https://upcast-cpp.vercel.app/learn/wing.html","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Interactive lesson","teaches":["Explain lift without the usual myths","Calculate lift and drag, and see why speed matters so much","Simulate the flight of a glider"],"author":{"@type":"Person","name":"M.V. Sai Siddharth","url":"https://www.linkedin.com/in/m-v-sai-siddharth-2a3a23208/"},"isPartOf":{"@type":"Course","name":"Upcast: interactive C++ course","url":"https://upcast-cpp.vercel.app/"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Upcast","item":"https://upcast-cpp.vercel.app/"},{"@type":"ListItem","position":2,"name":"Lessons","item":"https://upcast-cpp.vercel.app/lessons.html"},{"@type":"ListItem","position":3,"name":"Lift, drag and glider simulation in C++","item":"https://upcast-cpp.vercel.app/learn/wing.html"}]}</script>
+</head>
+<body>
+<header class="top"><a id="logo" href="../#/" aria-label="Upcast home"><svg class="amp " width="34" height="38.080000000000005" viewBox="0 0 64 72" aria-hidden="true">
+<path d="M22 60v8M40 60v8" stroke="#3a0f24" stroke-width="5" stroke-linecap="round"/><rect x="2" y="27" width="16" height="25" rx="6" fill="#0b8f86"/><path d="M4 34h12" stroke="#076a63" stroke-width="3"/>
+<path d="M52 58 22 24C11 9 41 1 41 17c0 11-26 14-26 28 0 18 28 19 38-7" fill="none" stroke="#3a0f24" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M52 58 22 24C11 9 41 1 41 17c0 11-26 14-26 28 0 18 28 19 38-7" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="25" cy="16" r="6.5" fill="#fff" stroke="#3a0f24" stroke-width="2.5"/><circle cx="39" cy="16" r="6.5" fill="#fff" stroke="#3a0f24" stroke-width="2.5"/><g class="pup" fill="#3a0f24"><circle cx="26.5" cy="16" r="2.8"/><circle cx="40.5" cy="16" r="2.8"/></g></svg><span>Upcast</span></a><nav><a href="../#/">Trail</a><a href="../lessons.html">Lessons</a><a href="../#/arena">Arena</a><a href="../#/lab">Lab</a></nav></header>
+<div class="lesson read1" style="--c:#2b1362"><header class="lh"><div class="cin2"><a href="../lessons.html#science">The observatory</a><h1>Lift, drag and glider simulation in C++</h1><p>Aerospace and mechanical engineering: airflow, lift and flight</p></div></header>
+<div class="lb solo"><main>
+<section class="intro"><div><h2>Why this matters</h2><p>Aircraft, wind turbines, fans, racing cars and rockets are all designed by simulating air. Aerospace and mechanical engineers meet these few ideas every working day.</p></div><div><h2>You will be able to</h2><ul><li>Explain lift without the usual myths</li><li>Calculate lift and drag, and see why speed matters so much</li><li>Simulate the flight of a glider</li></ul></div><p>This is the reading version. In the interactive one you run the code, play with the pictures and solve puzzles. <a class="b pri" href="../#/wing">Open the interactive lesson</a></p></section>
+<section class="say0"><p><strong>From zero: air is heavy.</strong> The air in a small bedroom weighs about as much as a ten-year-old child. You don't notice, because it pushes on you equally from all sides.</p><p><strong>Newton's idea:</strong> to push something up, you must push something else down. A swimmer pushes water back to go forwards. A wing pushes <strong>air down</strong>, and the air pushes the wing up. That upward push is <strong>lift</strong>.</p><p><strong>Pressure's version of the same story:</strong> air speeds up over the top of the wing, and where air moves faster along a flow, its pressure is lower. Higher pressure below and lower pressure above add up to a push upwards. It isn't a rival explanation. It's the same force, counted in a different way.</p><p>Tilt the wing. Bright means fast air. Watch what happens to the air above it, and behind it.</p></section>
+<section class="say0"><p><strong>A myth to throw away.</strong> You may have heard that the air above must hurry to meet its partner from below at the back edge. It doesn't. Watch the streaks: the air above gets there <strong>first</strong>. The two never meet again.</p><p><strong>The angle of attack</strong> is the tilt between the wing and the oncoming air. A little more tilt pushes the air down more, so there's more lift. But past about 15 degrees, the real air can no longer follow the curve of the top. It breaks away into messy swirls, and the lift collapses. That's a <strong>stall</strong>.</p><p>The picture above can't show a stall, because it uses &quot;ideal&quot; air with no friction at all. <strong>Every simulation leaves something out.</strong> Knowing what it leaves out is what makes you an engineer rather than someone with a pretty picture.</p></section>
+<section class="say0"><p><strong>The lift formula, one piece at a time.</strong></p><p><strong>lift = ½ · ρ · v² · S · C</strong></p><p><strong>ρ</strong> (&quot;rho&quot;) is the density of the air: 1.2 kg in each cubic metre at sea level.<br><strong>v</strong> is the speed, and it's <strong>squared</strong>. Fly twice as fast and each bit of air is pushed twice as hard, and you also meet twice as much of it per second. Two times two.<br><strong>S</strong> is the area of the wings.<br><strong>C</strong> is the lift coefficient. It packs the shape and the tilt into one number, usually between 0 and 1.5. It's measured in wind tunnels, or computed.</p><p><strong>With numbers.</strong> A small plane: v = 50 m/s, S = 16 m², C = 0.5. So lift = 0.5 · 1.2 · 2500 · 16 · 0.5 = <strong>12,000 newtons</strong>. That holds up about 1,200 kg, which is indeed what a small plane weighs.</p><p><strong>Drag</strong> follows the same formula, with a smaller C, and pushes backwards. The square is back: to go twice as fast, your engine must beat four times the drag.</p></section>
+<section class="say0"><h2>Step by step: is it fast enough to take off?</h2><pre class="scr"><span class="tk-t">double</span> rho = <span class="tk-n">1.2</span>, S = <span class="tk-n">16</span>, C = <span class="tk-n">1.4</span>;
+<span class="tk-t">double</span> weight = <span class="tk-n">1100</span> * <span class="tk-n">9.8</span>;
+<span class="tk-t">double</span> v = <span class="tk-n">20</span>;
+<span class="tk-t">double</span> lift = <span class="tk-n">0.5</span> * rho * v * v * S * C;
+v = <span class="tk-n">30</span>;
+lift = <span class="tk-n">0.5</span> * rho * v * v * S * C;</pre><ol><li>Taking off, the pilot lifts the nose and lowers the flaps. That raises C to about 1.4.</li><li>1,100 kg times gravity, in newtons.</li><li>20 m/s is 72 km/h, along the runway.</li><li>Only half of the weight. The wheels stay on the ground.</li><li>Now 108 km/h: 1.5 times faster.</li><li>1.5² = 2.25 times the lift. More than the weight: <strong>it flies</strong>.</li></ol></section>
+<section><pre class="scr"><span class="tk-p">#include &lt;cmath&gt;</span>
+<span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">struct</span> Ball { <span class="tk-t">double</span> x = <span class="tk-n">0</span>, y = <span class="tk-n">1</span>, vx = <span class="tk-n">32</span>, vy = <span class="tk-n">12</span>; };
+
+<span class="tk-t">int</span> <span class="tk-f">main</span>() {
+    <span class="tk-c">// three balls thrown the same way: no air (teal), air (coral), air and backspin (gold)</span>
+    <span class="tk-t">double</span> drag[<span class="tk-n">3</span>] = {<span class="tk-n">0</span>, <span class="tk-n">0.008</span>, <span class="tk-n">0.008</span>};
+    <span class="tk-t">double</span> spin[<span class="tk-n">3</span>] = {<span class="tk-n">0</span>, <span class="tk-n">0</span>, <span class="tk-n">0.007</span>};
+    Ball ball[<span class="tk-n">3</span>];
+    <span class="tk-k">const</span> <span class="tk-t">double</span> h = <span class="tk-n">0.02</span>;
+
+    <span class="tk-k">for</span> (<span class="tk-t">int</span> step = <span class="tk-n">0</span>; step &lt; <span class="tk-n">200</span>; step++) {
+        <span class="tk-k">for</span> (<span class="tk-t">int</span> i = <span class="tk-n">0</span>; i &lt; <span class="tk-n">3</span>; i++) {
+            Ball&amp; b = ball[i];
+            std::cout &lt;&lt; b.x &lt;&lt; <span class="tk-s">&quot; &quot;</span> &lt;&lt; b.y &lt;&lt; <span class="tk-s">&quot; &quot;</span>;
+            <span class="tk-k">if</span> (b.y &lt;= <span class="tk-n">0</span>) <span class="tk-k">continue</span>;                                 <span class="tk-c">// it has landed</span>
+
+            <span class="tk-t">double</span> v = std::<span class="tk-f">hypot</span>(b.vx, b.vy);
+            <span class="tk-t">double</span> ax = -drag[i] * v * b.vx - spin[i] * v * b.vy;
+            <span class="tk-t">double</span> ay = -drag[i] * v * b.vy + spin[i] * v * b.vx - <span class="tk-n">9.8</span>;
+            b.vx += h * ax;
+            b.vy += h * ay;
+            b.x += h * b.vx;
+            b.y += h * b.vy;
+        }
+        std::cout &lt;&lt; <span class="tk-s">&quot;\n&quot;</span>;
+    }
+}</pre><p class="note">Air steals more than a quarter of the distance. Backspin makes lift, as a wing does, and wins nearly all of it back. Golf balls have dimples for this reason. Try spin = -0.007 for a diving topspin shot.</p></section>
+<section class="say0"><h2>Drag and lift as arrows</h2><pre class="scr"><span class="tk-t">double</span> v = std::<span class="tk-f">hypot</span>(b.vx, b.vy);
+<span class="tk-t">double</span> ax = -drag[i] * v * b.vx - spin[i] * v * b.vy;
+<span class="tk-t">double</span> ay = -drag[i] * v * b.vy + spin[i] * v * b.vx - <span class="tk-n">9.8</span>;
+b.vx += h * ax;</pre><ul><li><code>std::hypot(b.vx, b.vy)</code> The speed: the length of the velocity arrow, by Pythagoras.</li><li><code>-drag[i] * v * b.vx</code> Drag points <strong>against</strong> the velocity, hence the minus. v times vx is how &quot;v squared, in this direction&quot; is written.</li><li><code>- spin[i] * v * b.vy</code> Lift points <strong>across</strong> the velocity. To turn the arrow (vx, vy) by a quarter turn, swap the two and flip one sign: (-vy, vx).</li><li><code>- 9.8</code> Gravity acts on ay only, and always downwards.</li><li><code>b.vx += h * ax</code> Speed first, then position: the steady method from the pendulum.</li></ul></section>
+<section class="say0"><h2>Practise it</h2><p>The interactive lesson also has 1 quick question and 1 sorting puzzle.</p><h3>Coding challenge: Fly the glider</h3><p>A glider has a position (x, y), a speed v and an angle a: the direction it flies in, in radians, with 0 meaning level. Write <code>fly(g, drag, h)</code> that returns the glider after a step of h.</p><p>In tidy units, where gravity is 1 and it glides steadily at speed 1, the four rates are:</p><p>v changes by -sin(a) - drag · v²<br>a changes by (v² - cos(a)) / v<br>x changes by v · cos(a)<br>y changes by v · sin(a)</p><p>Work out <strong>all four</strong> rates from the old values. Then new = old + h · rate.</p></section>
+<section class="end"><div><svg class="amp " width="84" height="94.08000000000001" viewBox="0 0 64 72" aria-hidden="true">
+<path d="M22 60v8M40 60v8" stroke="#3a0f24" stroke-width="5" stroke-linecap="round"/><rect x="2" y="27" width="16" height="25" rx="6" fill="#0b8f86"/><path d="M4 34h12" stroke="#076a63" stroke-width="3"/>
+<path d="M52 58 22 24C11 9 41 1 41 17c0 11-26 14-26 28 0 18 28 19 38-7" fill="none" stroke="#3a0f24" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M52 58 22 24C11 9 41 1 41 17c0 11-26 14-26 28 0 18 28 19 38-7" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="25" cy="16" r="6.5" fill="#fff" stroke="#3a0f24" stroke-width="2.5"/><circle cx="39" cy="16" r="6.5" fill="#fff" stroke="#3a0f24" stroke-width="2.5"/><g class="pup" fill="#3a0f24"><circle cx="26.5" cy="16" r="2.8"/><circle cx="40.5" cy="16" r="2.8"/></g></svg></div><div><h2>Now try it yourself</h2><p>It runs in your browser. Free, with no sign-up.</p><nav><a class="b" href="fluids.html">Back: Fluid simulation and Jacobi iteration in C++</a><a class="b pri" href="../#/wing">Open the interactive lesson</a><a class="b" href="learning.html">Next: Gradient descent from scratch in C++</a></nav></div></section>
+</main></div></div>
+<footer><p>Made by <a href="../#creator">M.V. Sai Siddharth</a>. <b>Upcast</b> is a free, interactive C++ course with no sign-up. <a href="../lessons.html">See every lesson</a> or <a href="https://www.linkedin.com/company/upcast-cpp/" rel="noopener">follow Upcast CPP on LinkedIn</a>.</p></footer>
+<script src="../js/visits.js"></script><script>countVisit('learn/wing')</script>
+</body>
+</html>

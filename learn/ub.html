@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Undefined behaviour in C++ with examples | Upcast</title>
+<meta name="description" content="Recognise the mistakes C++ will not warn you about. Some bugs seem to work on your machine and fail on someone else's. Knowing the list is the best…">
+<link rel="canonical" href="https://upcast-cpp.vercel.app/learn/ub.html">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Upcast"><meta property="og:url" content="https://upcast-cpp.vercel.app/learn/ub.html"><meta property="og:title" content="Undefined behaviour in C++ with examples | Upcast"><meta property="og:description" content="Recognise the mistakes C++ will not warn you about. Some bugs seem to work on your machine and fail on someone else's. Knowing the list is the best…"><meta property="og:image" content="https://upcast-cpp.vercel.app/img/share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#3a0f24">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c81d4e'/%3E%3Cpath d='M50 54 22 22C12 8 40 1 40 15c0 10-25 13-25 26 0 17 27 18 36-7' fill='none' stroke='%23fff' stroke-width='9' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Figtree:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="../css/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Undefined behaviour in C++ with examples","description":"Recognise the mistakes C++ will not warn you about. Some bugs seem to work on your machine and fail on someone else's. Knowing the list is the best…","url":"https://upcast-cpp.vercel.app/learn/ub.html","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Interactive lesson","teaches":["Spot six common kinds of undefined behaviour","Remove elements while looping without breaking the loop","Use sanitizers to catch hidden bugs"],"author":{"@type":"Person","name":"M.V. Sai Siddharth","url":"https://www.linkedin.com/in/m-v-sai-siddharth-2a3a23208/"},"isPartOf":{"@type":"Course","name":"Upcast: interactive C++ course","url":"https://upcast-cpp.vercel.app/"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Upcast","item":"https://upcast-cpp.vercel.app/"},{"@type":"ListItem","position":2,"name":"Lessons","item":"https://upcast-cpp.vercel.app/lessons.html"},{"@type":"ListItem","position":3,"name":"Undefined behaviour in C++ with examples","item":"https://upcast-cpp.vercel.app/learn/ub.html"}]}</script>
+</head>
+<body>
+<header class="top"><a id="logo" href="../#/" aria-label="Upcast home"><svg class="amp " width="34" height="38.080000000000005" viewBox="0 0 64 72" aria-hidden="true">
+<path d="M22 60v8M40 60v8" stroke="#3a0f24" stroke-width="5" stroke-linecap="round"/><rect x="2" y="27" width="16" height="25" rx="6" fill="#0b8f86"/><path d="M4 34h12" stroke="#076a63" stroke-width="3"/>
+<path d="M52 58 22 24C11 9 41 1 41 17c0 11-26 14-26 28 0 18 28 19 38-7" fill="none" stroke="#3a0f24" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M52 58 22 24C11 9 41 1 41 17c0 11-26 14-26 28 0 18 28 19 38-7" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="25" cy="16" r="6.5" fill="#fff" stroke="#3a0f24" stroke-width="2.5"/><circle cx="39" cy="16" r="6.5" fill="#fff" stroke="#3a0f24" stroke-width="2.5"/><g class="pup" fill="#3a0f24"><circle cx="26.5" cy="16" r="2.8"/><circle cx="40.5" cy="16" r="2.8"/></g></svg><span>Upcast</span></a><nav><a href="../#/">Trail</a><a href="../lessons.html">Lessons</a><a href="../#/arena">Arena</a><a href="../#/lab">Lab</a></nav></header>
+<div class="lesson read1" style="--c:#33307f"><header class="lh"><div class="cin2"><a href="../lessons.html#memory">Memory ravine</a><h1>Undefined behaviour in C++ with examples</h1><p>Recognise the mistakes C++ will not warn you about</p></div></header>
+<div class="lb solo"><main>
+<section class="intro"><div><h2>Why this matters</h2><p>Some bugs seem to work on your machine and fail on someone else's. Knowing the list is the best protection.</p></div><div><h2>You will be able to</h2><ul><li>Spot six common kinds of undefined behaviour</li><li>Remove elements while looping without breaking the loop</li><li>Use sanitizers to catch hidden bugs</li></ul></div><p>This is the reading version. In the interactive one you run the code, play with the pictures and solve puzzles. <a class="b pri" href="../#/ub">Open the interactive lesson</a></p></section>
+<section class="say0"><p>Some mistakes have <strong>undefined behaviour</strong>: the language makes no promise at all. The program may crash, print nonsense, or work perfectly until launch day. The compiler assumes you never do these things, and optimises on that basis.</p></section>
+<section><pre class="scr"><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;limits&gt;</span>
+
+<span class="tk-t">int</span> <span class="tk-f">main</span>() {
+    <span class="tk-t">int</span> big = std::numeric_limits&lt;<span class="tk-t">int</span>&gt;::<span class="tk-f">max</span>();
+    std::cout &lt;&lt; <span class="tk-s">&quot;about to add one...\n&quot;</span>;
+    big = big + <span class="tk-n">1</span>;
+    std::cout &lt;&lt; big &lt;&lt; <span class="tk-s">&quot;\n&quot;</span>;
+}</pre><p class="note">It seems to work, but the sanitizer report tells the truth.</p></section>
+<section class="say0"><h2>Practise it</h2><p>The interactive lesson also has 1 sorting puzzle and 1 bug hunt.</p><h3>Coding challenge: Find the two hidden bugs</h3><p><code>biggestGap</code> should return the largest difference between two numbers that are <strong>next to each other</strong>, or 0 if there are fewer than two. It contains two cases of undefined behaviour. Find and fix both.</p></section>
+<section class="end"><div><svg class="amp " width="84" height="94.08000000000001" viewBox="0 0 64 72" aria-hidden="true">
+<path d="M22 60v8M40 60v8" stroke="#3a0f24" stroke-width="5" stroke-linecap="round"/><rect x="2" y="27" width="16" height="25" rx="6" fill="#0b8f86"/><path d="M4 34h12" stroke="#076a63" stroke-width="3"/>
+<path d="M52 58 22 24C11 9 41 1 41 17c0 11-26 14-26 28 0 18 28 19 38-7" fill="none" stroke="#3a0f24" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M52 58 22 24C11 9 41 1 41 17c0 11-26 14-26 28 0 18 28 19 38-7" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="25" cy="16" r="6.5" fill="#fff" stroke="#3a0f24" stroke-width="2.5"/><circle cx="39" cy="16" r="6.5" fill="#fff" stroke="#3a0f24" stroke-width="2.5"/><g class="pup" fill="#3a0f24"><circle cx="26.5" cy="16" r="2.8"/><circle cx="40.5" cy="16" r="2.8"/></g></svg></div><div><h2>Now try it yourself</h2><p>It runs in your browser. Free, with no sign-up.</p><nav><a class="b" href="arrays.html">Back: C++ arrays and pointer arithmetic</a><a class="b pri" href="../#/ub">Open the interactive lesson</a><a class="b" href="memory-boss.html">Next: Linked list in C++: build it and reverse it</a></nav></div></section>
+</main></div></div>
+<footer><p>Made by <a href="../#creator">M.V. Sai Siddharth</a>. <b>Upcast</b> is a free, interactive C++ course with no sign-up. <a href="../lessons.html">See every lesson</a> or <a href="https://www.linkedin.com/company/upcast-cpp/" rel="noopener">follow Upcast CPP on LinkedIn</a>.</p></footer>
+<script src="../js/visits.js"></script><script>countVisit('learn/ub')</script>
+</body>
+</html>

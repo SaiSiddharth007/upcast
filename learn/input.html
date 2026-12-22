@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C++ input with std::cin | Upcast</title>
+<meta name="description" content="Let the user type numbers and words into your program. So far, your programs always do the same thing. With input, one program can answer endless different…">
+<link rel="canonical" href="https://upcast-cpp.vercel.app/learn/input.html">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Upcast"><meta property="og:url" content="https://upcast-cpp.vercel.app/learn/input.html"><meta property="og:title" content="C++ input with std::cin | Upcast"><meta property="og:description" content="Let the user type numbers and words into your program. So far, your programs always do the same thing. With input, one program can answer endless different…"><meta property="og:image" content="https://upcast-cpp.vercel.app/img/share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#3a0f24">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c81d4e'/%3E%3Cpath d='M50 54 22 22C12 8 40 1 40 15c0 10-25 13-25 26 0 17 27 18 36-7' fill='none' stroke='%23fff' stroke-width='9' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Figtree:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="../css/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"C++ input with std::cin","description":"Let the user type numbers and words into your program. So far, your programs always do the same thing. With input, one program can answer endless different…","url":"https://upcast-cpp.vercel.app/learn/input.html","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Interactive lesson","teaches":["Read numbers and words with std::cin","Know what happens at spaces and new lines","Give variables a safe starting value"],"author":{"@type":"Person","name":"M.V. Sai Siddharth","url":"https://www.linkedin.com/in/m-v-sai-siddharth-2a3a23208/"},"isPartOf":{"@type":"Course","name":"Upcast: interactive C++ course","url":"https://upcast-cpp.vercel.app/"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Upcast","item":"https://upcast-cpp.vercel.app/"},{"@type":"ListItem","position":2,"name":"Lessons","item":"https://upcast-cpp.vercel.app/lessons.html"},{"@type":"ListItem","position":3,"name":"C++ input with std::cin","item":"https://upcast-cpp.vercel.app/learn/input.html"}]}</script>
+</head>
+<body>
+<header class="top"><a id="logo" href="../#/" aria-label="Upcast home"><svg class="amp " width="34" height="38.080000000000005" viewBox="0 0 64 72" aria-hidden="true">
+<path d="M22 60v8M40 60v8" stroke="#3a0f24" stroke-width="5" stroke-linecap="round"/><rect x="2" y="27" width="16" height="25" rx="6" fill="#0b8f86"/><path d="M4 34h12" stroke="#076a63" stroke-width="3"/>
+<path d="M52 58 22 24C11 9 41 1 41 17c0 11-26 14-26 28 0 18 28 19 38-7" fill="none" stroke="#3a0f24" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M52 58 22 24C11 9 41 1 41 17c0 11-26 14-26 28 0 18 28 19 38-7" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="25" cy="16" r="6.5" fill="#fff" stroke="#3a0f24" stroke-width="2.5"/><circle cx="39" cy="16" r="6.5" fill="#fff" stroke="#3a0f24" stroke-width="2.5"/><g class="pup" fill="#3a0f24"><circle cx="26.5" cy="16" r="2.8"/><circle cx="40.5" cy="16" r="2.8"/></g></svg><span>Upcast</span></a><nav><a href="../#/">Trail</a><a href="../lessons.html">Lessons</a><a href="../#/arena">Arena</a><a href="../#/lab">Lab</a></nav></header>
+<div class="lesson read1" style="--c:#c81d4e"><header class="lh"><div class="cin2"><a href="../lessons.html#base">Base camp</a><h1>C++ input with std::cin</h1><p>Let the user type numbers and words into your program</p></div></header>
+<div class="lb solo"><main>
+<section class="intro"><div><h2>Why this matters</h2><p>So far, your programs always do the same thing. With input, one program can answer endless different questions.</p></div><div><h2>You will be able to</h2><ul><li>Read numbers and words with std::cin</li><li>Know what happens at spaces and new lines</li><li>Give variables a safe starting value</li></ul></div><p>This is the reading version. In the interactive one you run the code, play with the pictures and solve puzzles. <a class="b pri" href="../#/input">Open the interactive lesson</a></p></section>
+<section class="say0"><p><code>std::cin</code> is the keyboard, and <code>&gt;&gt;</code> pulls values out of it into your variables. It skips spaces and newlines, reading one piece at a time.</p><p>The <strong>Input</strong> box under the code plays the part of the keyboard. Change it and run again.</p></section>
+<section class="say0"><h2>What is a stream?</h2><p>Picture a conveyor belt of characters. Whatever the user types is placed on the belt, spaces and Enter included.</p><p><code>std::cin &gt;&gt; age</code> steps past any spaces, picks up characters for as long as they look like a number, turns them into one, and stores it in <code>age</code>. The rest stays on the belt for the next <code>&gt;&gt;</code>.</p><p>That's why typing <code>10 20</code> on one line, or on two, makes no difference. It's also why reading a number fails if the next thing on the belt is a letter.</p></section>
+<section><pre class="scr"><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;string&gt;</span>
+
+<span class="tk-t">int</span> <span class="tk-f">main</span>() {
+    std::<span class="tk-t">string</span> name;
+    <span class="tk-t">int</span> age{};
+    std::cin &gt;&gt; name &gt;&gt; age;
+    std::cout &lt;&lt; <span class="tk-s">&quot;Hi &quot;</span> &lt;&lt; name &lt;&lt; <span class="tk-s">&quot;, next year you'll be &quot;</span>
+              &lt;&lt; age + <span class="tk-n">1</span> &lt;&lt; <span class="tk-s">&quot;\n&quot;</span>;
+}</pre></section>
+<section class="say0"><p>Notice <code>int age{};</code>. The empty braces set it to zero. A plain <code>int age;</code> inside a function holds whatever junk was in memory before, and reading it is a bug. Make braces a habit.</p></section>
+<section class="say0"><h2>Practise it</h2><p>The interactive lesson also has 1 quick question and 1 ordering puzzle.</p><h3>Coding challenge: Rectangle</h3><p>Read two whole numbers: the width and the height of a rectangle. On the first line print its area, and on the second its perimeter.</p></section>
+<section class="end"><div><svg class="amp " width="84" height="94.08000000000001" viewBox="0 0 64 72" aria-hidden="true">
+<path d="M22 60v8M40 60v8" stroke="#3a0f24" stroke-width="5" stroke-linecap="round"/><rect x="2" y="27" width="16" height="25" rx="6" fill="#0b8f86"/><path d="M4 34h12" stroke="#076a63" stroke-width="3"/>
+<path d="M52 58 22 24C11 9 41 1 41 17c0 11-26 14-26 28 0 18 28 19 38-7" fill="none" stroke="#3a0f24" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M52 58 22 24C11 9 41 1 41 17c0 11-26 14-26 28 0 18 28 19 38-7" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="25" cy="16" r="6.5" fill="#fff" stroke="#3a0f24" stroke-width="2.5"/><circle cx="39" cy="16" r="6.5" fill="#fff" stroke="#3a0f24" stroke-width="2.5"/><g class="pup" fill="#3a0f24"><circle cx="26.5" cy="16" r="2.8"/><circle cx="40.5" cy="16" r="2.8"/></g></svg></div><div><h2>Now try it yourself</h2><p>It runs in your browser. Free, with no sign-up.</p><nav><a class="b" href="math.html">Back: C++ arithmetic, integer division and modulo</a><a class="b pri" href="../#/input">Open the interactive lesson</a><a class="b" href="base-boss.html">Next: C++ coin change program for beginners</a></nav></div></section>
+</main></div></div>
+<footer><p>Made by <a href="../#creator">M.V. Sai Siddharth</a>. <b>Upcast</b> is a free, interactive C++ course with no sign-up. <a href="../lessons.html">See every lesson</a> or <a href="https://www.linkedin.com/company/upcast-cpp/" rel="noopener">follow Upcast CPP on LinkedIn</a>.</p></footer>
+<script src="../js/visits.js"></script><script>countVisit('learn/input')</script>
+</body>
+</html>

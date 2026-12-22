@@ -20,6 +20,7 @@ Every push to `main` updates both live sites automatically.
 - `js/ui.js`, `js/app.js`: editor, sound, exercises, pages, progress.
 - `js/content/clarity.js`: lesson intros, challenge briefs and worked examples.
 - `js/visits.js`: anonymous page counts (Vercel Web Analytics), on the main live site only.
+- `tools/pages.mjs`: writes the searchable reading pages in `learn/`, `lessons.html` and `sitemap.xml`. Run it after editing lessons.
 - `tools/e2e.js`: a browser walkthrough of every lesson.
 - `tools/check.mjs`: compiles every example and solution. Run it after editing lessons.
 

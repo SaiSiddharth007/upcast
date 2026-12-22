@@ -216,7 +216,7 @@ function creator() {
 
 function home() {
   const n = nextLesson(), started = Object.keys(Store.s.done).length > 0, top = allDone();
-  document.title = 'Upcast: climb your way to C++';
+  document.title = 'Upcast: learn C++ online, free and interactive';
   app.innerHTML = `<section class="hero"><div class="htxt"><h1>${top ? 'You made it to the top' : 'Climb from hello world to C++ mastery'}</h1><p>${top ? 'Every lesson finished. The view is yours.' : 'Eleven camps, ' + LESSONS.length + ' lessons, from your very first line to simulating galaxies. Write real C++, take the machine apart, and climb a little higher with every answer.'}</p><a class="b pri big" href="#/${n.id}">${top ? 'Climb it again' : started ? 'Continue: ' + n.title : 'Start climbing'}</a></div>${mountain()}</section>
   ${COURSE.map(w => `<section class="campband" id="camp-${w.id}" style="--c:${w.color}">${w.id === 'science' ? '<canvas class="skyfilm" aria-hidden="true"></canvas>' : ''}<div class="cin"><header><h2>${w.name}</h2><p>${w.blurb}</p><p class="count"><b>${w.lessons.filter(isDone).length}</b> of ${w.lessons.length} lessons done</p></header><ol>${w.lessons.map(l => { const [a, b] = prog(l); return `<li><a href="#/${l.id}"><span class="ring" style="--p:${a / b * 100}%">${a === b ? '<svg viewBox="0 0 20 20" width="18"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>' : ''}</span><span><b>${l.title}</b><small>${l.sub}</small></span></a></li>`; }).join('')}</ol></div></section>`).join('')}${creator()}`;
   skyFilm(q(app, '.skyfilm'));
@@ -242,7 +242,7 @@ function lessonPage(l) {
   const end = document.createElement('section'); end.className = 'end'; main.append(end);
   const rope = () => {
     const [a, b] = prog(l), pc = a / b * 100; q(app, '.line u').style.height = pc + '%'; q(app, '.clm').style.bottom = pc + '%'; qa(app, '.line i').forEach((k, i) => k.classList.toggle('on', i < a));
-    end.innerHTML = `<div>${Amp(84, a === b ? 'joy' : '')}</div><div><h2>${a === b ? (nx ? 'Lesson complete!' : 'You reached the stars!') : `${b - a} ${b - a === 1 ? 'step' : 'steps'} left on this pitch`}</h2><p>You're at ${altitude().toLocaleString()} m of ${PEAK.toLocaleString()} m.${a === b ? '' : ' You can move on any time and come back later.'}</p><nav>${pv ? `<a class="b" href="#/${pv.id}">Back: ${escHtml(pv.title)}</a>` : ''}<a class="b pri" href="${nx ? '#/' + nx.id : '#/'}">${nx ? 'Next: ' + escHtml(nx.title) : 'See the mountain'}</a><button class="b" type="button" data-feedback>Got stuck? Tell me</button></nav></div>`;
+    end.innerHTML = `<div>${Amp(84, a === b ? 'joy' : '')}</div><div><h2>${a === b ? (nx ? 'Lesson complete!' : 'You reached the stars!') : `${b - a} ${b - a === 1 ? 'step' : 'steps'} left on this pitch`}</h2><p>You're at ${altitude().toLocaleString()} m of ${PEAK.toLocaleString()} m.${a === b ? '' : ' You can move on any time and come back later.'}</p><nav>${pv ? `<a class="b" href="#/${pv.id}">Back: ${escHtml(pv.title)}</a>` : ''}<a class="b pri" href="${nx ? '#/' + nx.id : '#/'}">${nx ? 'Next: ' + escHtml(nx.title) : 'See the mountain'}</a>${a === b ? `<button class="b" type="button" data-share="${l.id}">Share this lesson</button>` : ''}<button class="b" type="button" data-feedback>Got stuck? Tell me</button></nav></div>`;
   };
   const party = () => { if (l.w.lessons.every(isDone)) return setTimeout(() => badge(`${l.w.name} complete!`, nx ? `Next camp: ${nx.w.name}` : 'That was the last one.'), 900); Sound.win(); confetti(innerWidth / 2, innerHeight / 3, 160); };
   rope();
@@ -324,6 +324,14 @@ let wide = innerWidth >= 900; addEventListener('resize', () => { if (wide !== in
 const mute = q(document, '#mute'), paintMute = () => { mute.setAttribute('aria-pressed', !Store.s.mute); mute.setAttribute('aria-label', Store.s.mute ? 'Turn sound on' : 'Turn sound off'); };
 mute.onclick = () => { Store.s.mute = !Store.s.mute; Store.save(); paintMute(); Sound.good(); }; paintMute();
 const wipe = q(document, '#wipe'); wipe.onclick = () => { if (!wipe.dataset.sure) { wipe.dataset.sure = 1; wipe.textContent = 'Really erase everything? Click again'; setTimeout(() => { delete wipe.dataset.sure; wipe.textContent = 'Erase my progress'; }, 4000); } else { Object.assign(Store.s, { done: {}, miss: {}, seen: {}, code: {}, last: '', round: null }); Store.save(); location.hash = '#/'; navigate(); } };
+// share: the phone's own share sheet where there is one, otherwise the link is copied
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-share]'); if (!b) return; const l = LESSONS.find(x => x.id === b.dataset.share), was = b.dataset.was || (b.dataset.was = b.textContent), say = t => { b.textContent = t; setTimeout(() => { b.textContent = was; }, 2200); };
+  const link = { title: l ? l.title + ' · Upcast' : 'Upcast', text: l ? `I just finished "${l.title}" on Upcast, a free C++ course you can play with:` : 'Upcast is a free C++ course you can play with, right in the browser:', url: 'https://upcast-cpp.vercel.app/' + (l ? `learn/${l.id}.html` : '') };
+  if (navigator.share && matchMedia('(pointer:coarse)').matches) return navigator.share(link).catch(() => {});
+  try { await navigator.clipboard.writeText(`${link.text} ${link.url}`); say('Link copied!'); } catch { say(link.url); }
+});
+
 // feedback: nothing is sent from here; the learner posts it from their own account
 const fbk = q(document, '#fbk'), fbx = q(fbk, '#fbx'), fbNote = q(fbk, '.fbn'), fbHelp = fbNote.textContent;
 let fbPage = '';
