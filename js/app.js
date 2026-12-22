@@ -238,7 +238,7 @@ function lessonPage(l) {
   const end = document.createElement('section'); end.className = 'end'; main.append(end);
   const rope = () => {
     const [a, b] = prog(l), pc = a / b * 100; q(app, '.line u').style.height = pc + '%'; q(app, '.clm').style.bottom = pc + '%'; qa(app, '.line i').forEach((k, i) => k.classList.toggle('on', i < a));
-    end.innerHTML = `<div>${Amp(84, a === b ? 'joy' : '')}</div><div><h2>${a === b ? (nx ? 'Lesson complete!' : 'You reached the summit!') : `${b - a} ${b - a === 1 ? 'step' : 'steps'} left on this pitch`}</h2><p>You're at ${altitude().toLocaleString()} m of ${PEAK.toLocaleString()} m.${a === b ? '' : ' You can move on any time and come back later.'}</p><nav>${pv ? `<a class="b" href="#/${pv.id}">Back: ${escHtml(pv.title)}</a>` : ''}<a class="b pri" href="${nx ? '#/' + nx.id : '#/'}">${nx ? 'Next: ' + escHtml(nx.title) : 'See the mountain'}</a></nav></div>`;
+    end.innerHTML = `<div>${Amp(84, a === b ? 'joy' : '')}</div><div><h2>${a === b ? (nx ? 'Lesson complete!' : 'You reached the summit!') : `${b - a} ${b - a === 1 ? 'step' : 'steps'} left on this pitch`}</h2><p>You're at ${altitude().toLocaleString()} m of ${PEAK.toLocaleString()} m.${a === b ? '' : ' You can move on any time and come back later.'}</p><nav>${pv ? `<a class="b" href="#/${pv.id}">Back: ${escHtml(pv.title)}</a>` : ''}<a class="b pri" href="${nx ? '#/' + nx.id : '#/'}">${nx ? 'Next: ' + escHtml(nx.title) : 'See the mountain'}</a><button class="b" type="button" data-feedback>Got stuck? Tell me</button></nav></div>`;
   };
   const party = () => { if (l.w.lessons.every(isDone)) return setTimeout(() => badge(`${l.w.name} complete!`, nx ? `Next camp: ${nx.w.name}` : 'That was the last one.'), 900); Sound.win(); confetti(innerWidth / 2, innerHeight / 3, 160); };
   rope();
@@ -307,7 +307,7 @@ function navigate() {
   app.onclick = null; shown = l ? a : ['review', 'lab', 'arena'].includes(a) ? a : 'home';
   l ? lessonPage(l) : a === 'review' ? review() : a === 'lab' ? lab(b) : a === 'arena' ? arena(b) : home();
   qa(document, '.top nav a').forEach(x => x.toggleAttribute('aria-current', x.getAttribute('href') === '#/' + (shown === 'home' ? '' : shown)));
-  miniClock(); paintAlt(); const jump = () => document.getElementById(h.slice(1))?.scrollIntoView({ behavior: 'instant' });
+  countVisit(l ? 'lesson/' + a : shown === 'arena' && b ? 'arena/' + (b === 'round' ? b : 'problem') : shown); miniClock(); paintAlt(); const jump = () => document.getElementById(h.slice(1))?.scrollIntoView({ behavior: 'instant' });
   if (camp) { jump(); if (document.readyState !== 'complete') addEventListener('load', () => setTimeout(jump, 60), { once: true }); } else scrollTo({ top: 0, behavior: 'instant' }),  q(app, 'h1[tabindex]')?.focus({ preventScroll: true });
 }
 addEventListener('hashchange', navigate);
@@ -320,5 +320,14 @@ let wide = innerWidth >= 900; addEventListener('resize', () => { if (wide !== in
 const mute = q(document, '#mute'), paintMute = () => { mute.setAttribute('aria-pressed', !Store.s.mute); mute.setAttribute('aria-label', Store.s.mute ? 'Turn sound on' : 'Turn sound off'); };
 mute.onclick = () => { Store.s.mute = !Store.s.mute; Store.save(); paintMute(); Sound.good(); }; paintMute();
 const wipe = q(document, '#wipe'); wipe.onclick = () => { if (!wipe.dataset.sure) { wipe.dataset.sure = 1; wipe.textContent = 'Really erase everything? Click again'; setTimeout(() => { delete wipe.dataset.sure; wipe.textContent = 'Erase my progress'; }, 4000); } else { Object.assign(Store.s, { done: {}, miss: {}, seen: {}, code: {}, last: '', round: null }); Store.save(); location.hash = '#/'; navigate(); } };
+// feedback: nothing is sent from here; the learner posts it from their own account
+const fbk = q(document, '#fbk'), fbx = q(fbk, '#fbx'), fbNote = q(fbk, '.fbn'), fbHelp = fbNote.textContent;
+let fbPage = '';
+const fbLink = () => { const t = fbx.value.trim(); q(fbk, '#fbg').href = 'https://github.com/SaiSiddharth007/upcast/issues/new?' + new URLSearchParams({ title: 'Feedback: ' + fbPage, body: `${t}\n\nPage: ${fbPage}` }); };
+document.addEventListener('click', e => { if (!e.target.closest('[data-feedback]')) return; fbPage = shown === 'home' ? 'Trail' : document.title.replace(/ · (Upcast|Arena)$/, ''); q(fbk, '.fbw').textContent = 'About: ' + fbPage; fbNote.textContent = fbHelp; fbLink(); fbk.showModal(); fbx.focus(); });
+fbx.oninput = fbLink;
+q(fbk, '.fba').addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; if (!fbx.value.trim()) { e.preventDefault(); fbNote.textContent = 'Write a line first, then choose where to send it.'; return fbx.focus(); }
+  if (a.id === 'fbl') navigator.clipboard.writeText(`Upcast feedback (${fbPage}): ${fbx.value.trim()}`).then(() => { fbNote.textContent = 'Copied. Paste it into a LinkedIn message.'; }, () => { fbNote.textContent = "Couldn't copy it. Select your text above and copy it yourself."; }); });
+
 q(document, '#logo').innerHTML = Amp(34) + '<span>Upcast</span>';
 navigate();
